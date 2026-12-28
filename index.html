@@ -2534,27 +2534,29 @@
   }
 
   async function pullFromCloud() {
-    const { data, error } = await supabase
-      .from('routine_sync')
-      .select('payload, updated_at')
-      .eq('id', SYNC_ROOM_ID)
-      .maybeSingle();
+  const { data, error } = await supabase
+    .from('routine_sync')
+    .select('payload, updated_at')
+    .eq('id', SYNC_ROOM_ID)
+    .maybeSingle();
 
-    if (error || !data?.payload) return;
-    const remote = data.payload;
-    if (remote._sender === clientId) return;
+  if (error || !data?.payload) return;
 
-    const local = readLocalState();
-    const localTime = local._updatedAt || 0;
-    const remoteTime = remote._updatedAt || 0;
+  const remote = data.payload;
+  if (remote._sender === clientId) return;
 
-    if (remoteTime > localTime) {
-      ignoreNextRemote = true;
-      writeLocalState(remote);
-      refreshUI();
-      setTimeout(() => { ignoreNextRemote = false; }, 300);
-    }
+  const dbTime = data.updated_at ? Date.parse(data.updated_at) : 0;
+  const remoteTime = remote._updatedAt || dbTime || 0;
+  const local = readLocalState();
+  const localTime = local._updatedAt || 0;
+
+  if (remoteTime > localTime || !local.meals) {
+    ignoreNextRemote = true;
+    writeLocalState({ ...remote, _updatedAt: remoteTime });
+    refreshUI();
+    setTimeout(() => { ignoreNextRemote = false; }, 300);
   }
+}
 
   async function pushToCloud() {
   const current = readLocalState();
