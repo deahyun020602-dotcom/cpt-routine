@@ -2505,15 +2505,16 @@
   <script type="module">
   import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-  const SUPABASE_URL = 'https://xzajogzziisprxdgfbke.supabase.co';
+  const SUPABASE_URL = 'https://xzajogzziisprxdgfxke.supabase.co';
   const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh6YWpvZ3p6aWlzcHJ4ZGdmYmtlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0MDg3NzYsImV4cCI6MjExMzk4NDc3Nn0.b6iyUrNSHtfjP0hMPEVRihL0axbFs_m45yS-A9VTZeQ';
-  const SYNC_ROOM_ID = 'cpt-2027-my-room'; // 기기마다 똑같이 유지
+  const SYNC_ROOM_ID = 'cpt-2027-my-room';
   const STORAGE_KEY = 'my_routine_app_v22';
 
   const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const clientId = crypto.randomUUID ? crypto.randomUUID() : String(Math.random());
   let ignoreNextRemote = false;
   let saveTimer = null;
+  let lastAppliedAt = 0;
 
   function readLocalState() {
     try {
@@ -2527,95 +2528,93 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   }
 
-  // 앱 내부에 렌더/갱신 함수가 있다면 이름에 맞게 연결하세요.
   function refreshUI() {
-    if (typeof window.renderAll === 'function') window.renderAll();
-    else location.reload();
+    if (typeof window.renderAll === 'function') {
+      window.renderAll();
+    } else {
+      location.reload();
+    }
   }
 
-  async function pullFromCloud() {
-  const { data, error } = await supabase
-    .from('routine_sync')
-    .select('payload, updated_at')
-    .eq('id', SYNC_ROOM_ID)
-    .maybeSingle();
+  async function pullFromCloud(force = false) {
+    const { data, error } = await supabase
+      .from('routine_sync')
+      .select('payload, updated_at')
+      .eq('id', SYNC_ROOM_ID)
+      .maybeSingle();
 
-  if (error || !data?.payload) return;
+    if (error || !data?.payload) return;
 
-  const remote = data.payload;
-  if (remote._sender === clientId) return;
+    const remote = data.payload;
+    const remoteTime = Number(remote._updatedAt) || (data.updated_at ? Date.parse(data.updated_at) : 0);
+    const local = readLocalState();
+    const localTime = Number(local._updatedAt) || 0;
 
-  const dbTime = data.updated_at ? Date.parse(data.updated_at) : 0;
-  const remoteTime = remote._updatedAt || dbTime || 0;
-  const local = readLocalState();
-  const localTime = local._updatedAt || 0;
+    if (!force && remote._sender === clientId) return;
+    if (!force && remoteTime <= localTime && remoteTime <= lastAppliedAt) return;
 
-  if (remoteTime > localTime || !local.meals) {
     ignoreNextRemote = true;
-    writeLocalState({ ...remote, _updatedAt: remoteTime });
-    refreshUI();
-    setTimeout(() => { ignoreNextRemote = false; }, 300);
+    lastAppliedAt = Math.max(remoteTime, Date.now());
+    writeLocalState({ ...remote, _updatedAt: remoteTime || Date.now() });
+
+    if (typeof window.renderAll === 'function') {
+      window.renderAll();
+      setTimeout(() => { ignoreNextRemote = false; }, 400);
+    } else {
+      sessionStorage.setItem('sync_just_reloaded', String(lastAppliedAt));
+      location.reload();
+    }
   }
-}
 
   async function pushToCloud() {
-  const current = readLocalState();
-  const payload = {
-    ...current,
-    _updatedAt: Date.now(),
-    _sender: clientId,
+    const current = readLocalState();
+    const nowMs = Date.now();
+    const payload = {
+      ...current,
+      _updatedAt: nowMs,
+      _sender: clientId,
+    };
+    writeLocalState(payload);
+
+    const { error } = await supabase
+      .from('routine_sync')
+      .upsert({
+        id: SYNC_ROOM_ID,
+        payload,
+        updated_at: new Date(nowMs).toISOString(),
+      }, { onConflict: 'id' });
+
+    if (error) {
+      console.error('[pushToCloud error]', error);
+      alert('클라우드 저장 실패: ' + error.message);
+    }
+  }
+
+  const origSetItem = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function (key, value) {
+    origSetItem(key, value);
+    if (key === STORAGE_KEY && !ignoreNextRemote) {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(pushToCloud, 300);
+    }
   };
-  writeLocalState(payload);
 
-  const { error } = await supabase
-    .from('routine_sync')
-    .upsert({
-      id: SYNC_ROOM_ID,
-      payload,
-      updated_at: new Date().toISOString(),
-    }, { onConflict: 'id' });
-
-  if (error) {
-    console.error('[pushToCloud error]', error);
-    alert('클라우드 저장 실패: ' + error.message);
-  }
-}
-
-const origSetItem = localStorage.setItem.bind(localStorage);
-localStorage.setItem = function (key, value) {
-  origSetItem(key, value);
-  if (key === STORAGE_KEY && !ignoreNextRemote) {
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(pushToCloud, 300);
-  }
-};
-
-  // 실시간 구독
   supabase
     .channel('routine-sync-' + SYNC_ROOM_ID)
     .on(
       'postgres_changes',
       { event: '*', schema: 'public', table: 'routine_sync', filter: `id=eq.${SYNC_ROOM_ID}` },
-      (payload) => {
-        const remote = payload.new?.payload;
-        if (!remote || remote._sender === clientId) return;
-        const local = readLocalState();
-        if ((remote._updatedAt || 0) > (local._updatedAt || 0)) {
-          ignoreNextRemote = true;
-          writeLocalState(remote);
-          refreshUI();
-          setTimeout(() => { ignoreNextRemote = false; }, 300);
-        }
-      }
+      () => { pullFromCloud(false); }
     )
     .subscribe();
 
-  // 앱 다시 열릴 때 최신값 당겨오기
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') pullFromCloud();
+    if (document.visibilityState === 'visible') pullFromCloud(false);
   });
 
-  await pullFromCloud();
+  if (!sessionStorage.getItem('sync_just_reloaded')) {
+    pullFromCloud(true);
+  } else {
+    sessionStorage.removeItem('sync_just_reloaded');
+  }
 </script>
-</body>
-</html>
