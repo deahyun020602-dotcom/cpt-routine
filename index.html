@@ -43,7 +43,6 @@
       overflow-x: hidden;
       -webkit-tap-highlight-color: transparent;
     }
-    /* iOS Safari 입력창 자동 확대 방지 */
     @media (max-width: 767px) {
       input, select, textarea {
         font-size: 16px !important;
@@ -52,11 +51,9 @@
         padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)) !important;
       }
     }
-    /* 하단 고정 탭바 (스마트폰 전용) */
     .mobile-bottom-nav {
       padding-bottom: env(safe-area-inset-bottom);
     }
-    /* 엄격한 탭 격리 */
     .tab-panel {
       display: none !important;
     }
@@ -68,7 +65,6 @@
       from { opacity: 0; transform: translateY(3px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    /* 5분 단위 타임테이블: 10분 실선, 5분 점선 */
     .time-cell-5 {
       user-select: none;
       -webkit-user-select: none;
@@ -101,7 +97,6 @@
       background: #cbd5e1;
       border-radius: 9999px;
     }
-    /* 해빗 트래커 첫 번째 열 고정 (모바일 & 데스크톱 공통) */
     .habit-sticky-col {
       position: sticky;
       left: 0;
@@ -111,7 +106,6 @@
     th.habit-sticky-col {
       z-index: 30;
     }
-    /* 모바일 캘린더 한눈에 보기 */
     @media (max-width: 767px) {
       .cal-cell-mobile {
         min-height: 76px !important;
@@ -191,13 +185,12 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-navy truncate">2027 세무사 2차 루틴</h1>
-            <span id="sync-status-dot" class="inline-block h-2 w-2 rounded-full bg-emerald-500 shrink-0" title="동기화 상태"></span>
+            <span id="sync-status-dot" class="inline-block h-2 w-2 rounded-full bg-amber-400 shrink-0" title="동기화 대기"></span>
           </div>
           <p class="text-[10px] sm:text-[11px] text-slate-500 truncate">2026.12.28 ~ 2027.07.24 (시험일)</p>
         </div>
       </div>
 
-      <!-- iPad / Desktop Top Navigation (>= 768px) -->
       <nav class="hidden md:flex items-center gap-1 rounded-2xl bg-slate-100 p-1" aria-label="메인 탭">
         <button type="button" data-tab="tab-dashboard" class="tab-btn rounded-xl px-3 py-2 text-xs lg:text-sm font-semibold transition-all bg-white text-navy shadow-sm">대시보드</button>
         <button type="button" data-tab="tab-calendar" class="tab-btn rounded-xl px-3 py-2 text-xs lg:text-sm font-semibold transition-all text-slate-600 hover:text-navy">캘린더 &amp; 시간표</button>
@@ -207,6 +200,7 @@
       </nav>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btn-manual-sync" type="button" class="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-bold text-navy hover:bg-slate-100 transition">동기화</button>
         <span id="header-dday-desktop" class="inline-flex items-center rounded-full bg-examBg px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-extrabold text-examText">D-208</span>
         <span id="header-dday-mobile" class="hidden">D-208</span>
         <button id="btn-reset-desktop" type="button" class="rounded-xl border border-slate-200 px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-700 transition">초기화</button>
@@ -217,7 +211,6 @@
 
   <!-- Main Workspace -->
   <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
-
     <!-- 1. 대시보드 -->
     <section id="tab-dashboard" class="tab-panel active space-y-6">
       <div class="flex flex-col gap-4 rounded-3xl bg-white p-5 shadow-sm border border-slate-200/80">
@@ -246,7 +239,6 @@
       </div>
 
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <!-- 오늘의 시간표 체크리스트 -->
         <div class="lg:col-span-2 rounded-3xl bg-white p-5 shadow-sm border border-slate-200/80 flex flex-col">
           <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
@@ -261,9 +253,7 @@
           <div class="mb-4 h-2 w-full overflow-hidden rounded-full bg-slate-100">
             <div id="dash-timeline-progress-bar" class="h-full rounded-full bg-tealText transition-all duration-300" style="width: 0%"></div>
           </div>
-
           <div id="dash-timeline-list" class="space-y-2 flex-1"></div>
-
           <div class="mt-4 pt-4 border-t border-slate-100">
             <div class="flex flex-col gap-2 sm:flex-row">
               <input id="new-sched-time" type="text" placeholder="시간 (예: 0800~0900)"
@@ -276,9 +266,7 @@
           </div>
         </div>
 
-        <!-- Right summary column -->
         <div class="space-y-6">
-          <!-- 오늘의 운동 -->
           <div class="rounded-3xl bg-white p-5 shadow-sm border border-slate-200/80">
             <div class="mb-2 flex items-center justify-between">
               <div class="flex items-center gap-2">
@@ -297,7 +285,6 @@
             <div id="dash-workout-list" class="space-y-1.5"></div>
           </div>
 
-          <!-- 오늘의 식단 -->
           <div class="rounded-3xl bg-white p-5 shadow-sm border border-slate-200/80">
             <div class="mb-3 flex items-center justify-between">
               <h2 class="text-base font-extrabold text-navy">오늘의 식단</h2>
@@ -327,7 +314,6 @@
             <div id="dash-quick-meals" class="flex flex-wrap gap-1.5"></div>
           </div>
 
-          <!-- 해빗 요약 -->
           <div class="rounded-3xl bg-white p-5 shadow-sm border border-slate-200/80">
             <div class="mb-3 flex items-center justify-between">
               <h2 class="text-base font-extrabold text-navy">해빗 요약</h2>
@@ -357,12 +343,10 @@
           </div>
           <div id="cal-summary-badges" class="flex flex-wrap items-center justify-center gap-2 text-xs font-bold"></div>
         </div>
-
         <div class="flex flex-col items-center justify-center gap-2 bg-white px-2.5 sm:px-5 py-2.5 border-b border-slate-100">
           <div id="cal-month-pills" class="grid w-full max-w-xl grid-cols-8 gap-1"></div>
           <p class="text-[11px] text-slate-400 text-center">모드 배지 클릭: 변경 · 과목/+과목 클릭: 편집</p>
         </div>
-
         <div class="w-full">
           <div class="grid grid-cols-7 text-center text-[10px] sm:text-xs font-bold text-white">
             <div class="bg-rose-600 py-2 sm:py-2.5">일<span class="hidden sm:inline"> (SUN)</span></div>
@@ -425,7 +409,6 @@
       </div>
 
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
-        <!-- Left: Table + Add row + Daily memo + Brush -->
         <div class="lg:col-span-6 space-y-5 min-w-0">
           <div class="overflow-hidden rounded-3xl bg-white shadow-sm border border-slate-200/80">
             <div class="flex items-center justify-between bg-slate-50 px-4 py-3 border-b border-slate-200">
@@ -446,8 +429,6 @@
                 <tbody id="study-tasks-tbody" class="divide-y divide-slate-100"></tbody>
               </table>
             </div>
-
-            <!-- Add Row (모바일 2행 그리드 / 태블릿·데스크톱 1행) -->
             <div class="p-3 bg-slate-50/60 border-t border-slate-200 space-y-2">
               <div class="grid grid-cols-12 gap-2 items-center md:flex md:flex-nowrap">
                 <input id="new-study-subj" type="text" placeholder="과목 (ㅅㅂ1)"
@@ -483,7 +464,6 @@
           </div>
         </div>
 
-        <!-- Right: 06:00~21:00 5-minute Timetable -->
         <div class="lg:col-span-6 overflow-hidden rounded-3xl bg-white shadow-sm border border-slate-200/80 min-w-0">
           <div class="flex items-center justify-between bg-slate-50 px-4 py-3 border-b border-slate-200">
             <h3 class="text-sm font-extrabold text-navy">시간사용계획 (06시~21시 · 5분 단위)</h3>
@@ -509,7 +489,7 @@
       </div>
     </section>
 
-    <!-- 4. 운동 & 식단 (50:50 split) -->
+    <!-- 4. 운동 & 식단 -->
     <section id="tab-workout-diet" class="tab-panel space-y-6">
       <div class="flex flex-col gap-3 rounded-3xl bg-white px-4 sm:px-5 py-4 shadow-sm border border-slate-200/80 lg:flex-row lg:items-center lg:justify-between">
         <div>
@@ -526,7 +506,6 @@
       </div>
 
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 items-start">
-        <!-- Left: 오늘의 요일 운동 루틴 + 오늘의 동기부여 글귀 -->
         <div class="space-y-5 min-w-0">
           <div class="flex items-center justify-between">
             <h3 class="text-base font-extrabold text-navy">오늘의 운동 루틴</h3>
@@ -544,7 +523,6 @@
           </div>
         </div>
 
-        <!-- Right: 식단표 + 하루 총 영양 바 + 식단 핵심 가이드 + '+ 식단 추가' -->
         <div class="space-y-4 min-w-0">
           <div class="flex items-center justify-between">
             <h3 class="text-base font-extrabold text-navy">DIET &amp; NUTRITION PLAN</h3>
@@ -684,7 +662,6 @@
         </div>
       </div>
     </section>
-
   </main>
 
   <!-- Smartphone Fixed Bottom Navigation (< 768px) -->
@@ -713,61 +690,6 @@
     </button>
   </nav>
 
-  <!-- Firebase Cloud Sync Module (Graceful fallback to localStorage if config is absent) -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    window.__cloudSync = {
-      ready: false,
-      save: async () => {},
-    };
-
-    try {
-      const appId = typeof __app_id !== 'undefined' ? __app_id : 'my-routine-app-v22';
-      const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
-      if (firebaseConfig && firebaseConfig.apiKey) {
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        const user = auth.currentUser;
-        if (user) {
-          const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'routine', 'v22_state');
-          window.__cloudSync.ready = true;
-          window.__cloudSync.save = async (payload) => {
-            try {
-              await setDoc(docRef, {
-                json: JSON.stringify(payload),
-                updatedAt: Date.now(),
-              });
-            } catch (err) {
-              console.warn('Cloud save failed:', err);
-            }
-          };
-          onSnapshot(docRef, (snap) => {
-            if (!snap.exists()) return;
-            const data = snap.data();
-            if (data && data.json && typeof window.__onCloudStateUpdate === 'function') {
-              window.__onCloudStateUpdate(data.json);
-            }
-          }, (err) => {
-            console.warn('Cloud snapshot error:', err);
-          });
-        }
-      }
-    } catch (e) {
-      console.warn('Firebase sync unavailable, using localStorage fallback.', e);
-    }
-  </script>
-
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const STORAGE_KEY = 'my_routine_app_v22';
@@ -777,16 +699,9 @@
       const MAX_DATE = '2027-07-24';
 
       const HOLIDAYS_2027 = {
-        '2027-01-01': '신정',
-        '2027-02-06': '설연휴',
-        '2027-02-07': '설날',
-        '2027-02-08': '설연휴',
-        '2027-02-09': '대체공휴일',
-        '2027-03-01': '삼일절',
-        '2027-05-05': '어린이날',
-        '2027-05-13': '석가탄신일',
-        '2027-06-06': '현충일',
-        '2027-07-17': '제헌절',
+        '2027-01-01': '신정', '2027-02-06': '설연휴', '2027-02-07': '설날', '2027-02-08': '설연휴',
+        '2027-02-09': '대체공휴일', '2027-03-01': '삼일절', '2027-05-05': '어린이날', '2027-05-13': '석가탄신일',
+        '2027-06-06': '현충일', '2027-07-17': '제헌절',
       };
 
       const MONTHS_META = [
@@ -850,68 +765,11 @@
       ];
 
       const DEFAULT_CAL_SUBJECTS = {
-        '2026-12-29': '재무 오전.후',
-        '2026-12-30': '재무',
-        '2026-12-31': '재무',
-        '2027-01-02': '호균,자덕,태규',
-        '2027-01-04': '재무회계 1월 3일',
-        '2027-01-05': '재무회계',
-        '2027-01-07': '재무회계',
-        '2027-01-09': "1박2일 여행(with 99's&'B.F)",
-        '2027-01-11': '재무회계 1월 8일 | 재무회계 1월 9일',
-        '2027-01-12': '재무회계 1월 10일',
-        '2027-01-13': '재무회계',
-        '2027-01-14': '세무회계',
-        '2027-01-15': '재무회계',
-        '2027-01-16': '세무회계',
-        '2027-01-18': '재무회계 1월 17일',
-        '2027-01-19': '재무회계',
-        '2027-01-20': '세무회계',
-        '2027-01-21': '재무회계',
-        '2027-01-22': '세무회계',
-        '2027-01-23': '재무회계',
-        '2027-01-25': '세무회계 1월 24일',
-        '2027-01-26': '세무회계 | 세법학',
-        '2027-01-27': '세무회계 오전.후 | 세법학',
-        '2027-01-28': '세무회계 오전.후 | 세법학',
-        '2027-01-29': '세무회계 오전.후 | 세법학',
-        '2027-01-30': '세무회계 오전.후 | 세법학',
-        '2027-02-01': '세무회계 1월 31일 | 세법학 1월 31일',
-        '2027-02-02': '세무회계 | 세법학',
-        '2027-02-03': '세무회계 오전.후 | 세법학',
-        '2027-02-04': '세무회계 오전.후 | 세법학',
-        '2027-02-05': '세무회계 오전.후 | 세법학',
-        '2027-02-06': '세법학',
-        '2027-02-10': '세무회계 오전.후 | 세법학',
-        '2027-02-11': '세무회계 오전.후 | 세법학',
-        '2027-02-12': '세무회계 오전.후 | 세법학',
-        '2027-02-13': '세무회계 오전.후 | 세법학',
-        '2027-02-15': '셈회 오전.후 2월 14일 | 세법학 2월 14일',
-        '2027-02-16': '세무회계 | 세법학',
-        '2027-02-17': '세무회계 오전.후 | 세법학',
-        '2027-02-18': '세무회계 오전.후 | 세법학',
-        '2027-02-19': '세무회계 오전.후 | 세법학',
-        '2027-02-20': '세무회계 오전.후 | 세법학',
-        '2027-02-22': '셈회 오전.후 2월 21일 | 세법학 2월 21일',
-        '2027-02-23': '세무회계 | 세법학',
-        '2027-02-24': '세무회계 오전.후 | 세법학',
-        '2027-02-25': '세무회계 오전.후 | 세법학',
-        '2027-02-26': '세무회계 오전.후 | 세법학',
-        '2027-02-27': '세무회계 | 세법학',
-        '2027-03-01': '세법학 2월 28일',
-        '2027-03-02': '세법학',
-        '2027-03-03': '세법학',
-        '2027-03-04': '세법학',
-        '2027-03-05': '세법학',
-        '2027-03-06': '세법학',
-        '2027-03-08': '세법학 3월 7일',
-        '2027-03-09': '세법학',
-        '2027-03-10': '세법학',
-        '2027-03-11': '세법학',
-        '2027-03-12': '세법학',
-        '2027-03-13': '세법학',
-        '2027-03-15': '세법학 3월 14일',
-        '2027-03-16': '세법학',
+        '2026-12-29': '재무 오전.후', '2026-12-30': '재무', '2026-12-31': '재무',
+        '2027-01-02': '호균,자덕,태규', '2027-01-04': '재무회계 1월 3일', '2027-01-05': '재무회계',
+        '2027-01-07': '재무회계', '2027-01-09': "1박2일 여행(with 99's&'B.F)",
+        '2027-01-11': '재무회계 1월 8일 | 재무회계 1월 9일', '2027-01-12': '재무회계 1월 10일',
+        '2027-01-13': '재무회계', '2027-01-14': '세무회계', '2027-01-15': '재무회계', '2027-01-16': '세무회계',
       };
 
       const STUDY_BRUSHES = [
@@ -923,14 +781,10 @@
       ];
 
       const MODE_NET_TARGETS = {
-        M1: { h: 9, m: 0, label: '9시간 00분' },
-        M2: { h: 8, m: 0, label: '8시간 00분' },
-        M3: { h: 10, m: 0, label: '10시간 00분' },
-        M4: { h: 8, m: 30, label: '8시간 30분' },
-        M5: { h: 5, m: 0, label: '5시간 00분' },
-        휴식: { h: 0, m: 0, label: '0시간 00분' },
-        EXAM: { h: 0, m: 0, label: '0시간 00분' },
-        NONE: { h: 0, m: 0, label: '0시간 00분' },
+        M1: { h: 9, m: 0, label: '9시간 00분' }, M2: { h: 8, m: 0, label: '8시간 00분' },
+        M3: { h: 10, m: 0, label: '10시간 00분' }, M4: { h: 8, m: 30, label: '8시간 30분' },
+        M5: { h: 5, m: 0, label: '5시간 00분' }, 휴식: { h: 0, m: 0, label: '0시간 00분' },
+        EXAM: { h: 0, m: 0, label: '0시간 00분' }, NONE: { h: 0, m: 0, label: '0시간 00분' },
       };
 
       const TIMETABLES = {
@@ -982,48 +836,33 @@
       ];
 
       const DEFAULT_HABITS = [
-        { id: 1, name: '6시or8시 기상', goal: 31 },
-        { id: 2, name: '기상 후 물마시기', goal: 31 },
-        { id: 3, name: '양치 및 세수', goal: 31 },
-        { id: 4, name: '헬스장 이동 후 스트레칭', goal: 26 },
-        { id: 5, name: '운동 후 샤워 및 정비', goal: 26 },
-        { id: 6, name: '아침식사 및 영양제 챙겨먹기', goal: 26 },
+        { id: 1, name: '6시or8시 기상', goal: 31 }, { id: 2, name: '기상 후 물마시기', goal: 31 },
+        { id: 3, name: '양치 및 세수', goal: 31 }, { id: 4, name: '헬스장 이동 후 스트레칭', goal: 26 },
+        { id: 5, name: '운동 후 샤워 및 정비', goal: 26 }, { id: 6, name: '아침식사 및 영양제 챙겨먹기', goal: 26 },
       ];
 
-      // 유틸 함수
       function pad2(n) { return String(n).padStart(2, '0'); }
       function toDateKey(y, m, d) { return `${y}-${pad2(m)}-${pad2(d)}`; }
       function getDayOfWeek(dateStr) { return new Date(`${dateStr}T00:00:00`).getDay(); }
       function genId() { return `id_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`; }
       function escapeHtml(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
-
       function getAutoDefaultDate() {
         const now = new Date();
-        const todayStr = toDateKey(now.getFullYear(), now.getMonth() + 1, now.getDate());
-        if (todayStr < MIN_DATE) return MIN_DATE;
-        if (todayStr > MAX_DATE) return MAX_DATE;
-        return todayStr;
+        const s = toDateKey(now.getFullYear(), now.getMonth() + 1, now.getDate());
+        return s < MIN_DATE ? MIN_DATE : s > MAX_DATE ? MAX_DATE : s;
       }
-
       function autoExpandSubjectName(raw) {
         const s = (raw || '').trim();
         const map = {
           'ㅅㅂㅎ1': '세법학1', 'ㅅ1': '세법학1', 'ㅅㅂ1': '세법학1',
           'ㅅㅂㅎ2': '세법학2', 'ㅅ2': '세법학2', 'ㅅㅂ2': '세법학2',
-          'ㅅㅂㅎ': '세법학', 'ㅅㅂ': '세법학',
-          'ㅅㅁㅎㄱ': '세무회계', 'ㅅㅁ': '세무회계',
-          'ㅈㅁㅎㄱ': '재무회계', 'ㅈㅁ': '재무회계',
-          'ㅇㄱㄱㄹㅎㄱ': '원가관리회계', 'ㅇㄱㄱㄹ': '원가관리회계', 'ㅇㄱ': '원가관리회계',
+          'ㅅㅂㅎ': '세법학', 'ㅅㅂ': '세법학', 'ㅅㅁㅎㄱ': '세무회계', 'ㅅㅁ': '세무회계',
+          'ㅈㅁㅎㄱ': '재무회계', 'ㅈㅁ': '재무회계', 'ㅇㄱㄱㄹㅎㄱ': '원가관리회계', 'ㅇㄱ': '원가관리회계',
         };
         return map[s] || s;
       }
-
       function autoExpandStudyDetail(text) {
         const t = (text || '').trim();
         const range = t.match(/^ㄱㅇ\s*(\d+)\s*[~\-–—]\s*(\d+)$/);
@@ -1032,11 +871,9 @@
         if (single) return `강의 ${single[1]}강 듣기`;
         return t;
       }
-
       function autoEmojiFood(line) {
         const s = (line || '').trim();
-        if (!s) return '';
-        if (/^[\u{1F300}-\u{1FAFF}]/u.test(s)) return s;
+        if (!s || /^[\u{1F300}-\u{1FAFF}]/u.test(s)) return s;
         if (/햇반|밥/.test(s)) return `🍚 ${s}`;
         if (/프로틴|쉐이크/.test(s)) return `🥤 ${s}`;
         if (/두유|우유/.test(s)) return `🥛 ${s}`;
@@ -1046,16 +883,11 @@
         if (/생채소|야채|채소|샐러드/.test(s)) return `🥗 ${s}`;
         if (/오이/.test(s)) return `🥒 ${s}`;
         if (/요거트|그릭/.test(s)) return `🥣 ${s}`;
-        if (/고구마/.test(s)) return `🍠 ${s}`;
         return s;
       }
-
       function formatCalendarSubjectText(text) {
-        return autoExpandSubjectName(text || '')
-          .replace(/오전\s*\/\s*후/g, '오전.후')
-          .replace(/(\d{1,2})\s*\/\s*(\d{1,2})/g, '$1월 $2일');
+        return autoExpandSubjectName(text || '').replace(/오전\s*\/\s*후/g, '오전.후').replace(/(\d{1,2})\s*\/\s*(\d{1,2})/g, '$1월 $2일');
       }
-
       function getCalSubjectChipStyle(text) {
         const t = autoExpandSubjectName(text || '');
         if (/재무/.test(t)) return 'background:#c9daf8;color:#1c4587;';
@@ -1064,7 +896,6 @@
         if (/세법학|세법/.test(t)) return 'background:#d9d2e9;color:#351c75;';
         return 'background:#e2e8f0;color:#334155;';
       }
-
       function getBrushIdBySubjectName(subjectName) {
         const s = autoExpandSubjectName(subjectName || '');
         if (/세법/.test(s)) return 'taxlaw';
@@ -1073,75 +904,53 @@
         if (/세무|셈회/.test(s)) return 'taxacc';
         return state.studyActiveBrush !== 'erase' ? state.studyActiveBrush : 'fin';
       }
-
       function formatSingleTime(raw) {
         if (!raw) return null;
         const trimmed = raw.trim();
         const digits = trimmed.replace(/[^0-9]/g, '');
         if (!digits) return null;
-        let h = 0;
-        let m = 0;
+        let h = 0, m = 0;
         if (trimmed.includes(':')) {
           const parts = trimmed.split(':');
-          h = parseInt(parts[0], 10);
-          m = parseInt(parts[1] || '0', 10);
-        } else if (digits.length <= 2) {
-          h = parseInt(digits, 10);
-        } else if (digits.length === 3) {
-          h = parseInt(digits.slice(0, 1), 10);
-          m = parseInt(digits.slice(1), 10);
-        } else {
-          h = parseInt(digits.slice(0, 2), 10);
-          m = parseInt(digits.slice(2, 4), 10);
-        }
+          h = parseInt(parts[0], 10); m = parseInt(parts[1] || '0', 10);
+        } else if (digits.length <= 2) h = parseInt(digits, 10);
+        else if (digits.length === 3) { h = parseInt(digits.slice(0, 1), 10); m = parseInt(digits.slice(1), 10); }
+        else { h = parseInt(digits.slice(0, 2), 10); m = parseInt(digits.slice(2, 4), 10); }
         if (Number.isNaN(h) || Number.isNaN(m)) return null;
-        h = Math.max(0, Math.min(23, h));
-        m = Math.max(0, Math.min(59, m));
-        return `${pad2(h)}:${pad2(m)}`;
+        return `${pad2(Math.max(0, Math.min(23, h)))}:${pad2(Math.max(0, Math.min(59, m)))}`;
       }
-
       function normalizeTimeRange(input) {
         if (!input || !input.trim()) return '';
         const parts = input.trim().split(/\s*[~\-–—]\s*|\s+/);
         if (parts.length >= 2) {
-          const s = formatSingleTime(parts[0]);
-          const e = formatSingleTime(parts[1]);
+          const s = formatSingleTime(parts[0]), e = formatSingleTime(parts[1]);
           if (s && e) return `${s} ~ ${e}`;
         }
         return formatSingleTime(input.trim()) || input.trim();
       }
-
       function parseStartTimeMinutes(timeStr) {
         const f = formatSingleTime((timeStr || '').split(/[~\-–—]/)[0]);
         if (!f) return 9999;
         const [h, m] = f.split(':').map(Number);
         return h * 60 + m;
       }
-
       function sortScheduleItems(items) {
         return [...items].sort((a, b) => parseStartTimeMinutes(a.time) - parseStartTimeMinutes(b.time));
       }
-
       function shiftDateStr(dateStr, delta) {
         const dt = new Date(`${dateStr}T00:00:00`);
         dt.setDate(dt.getDate() + delta);
         const next = toDateKey(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
-        if (next < MIN_DATE) return MIN_DATE;
-        if (next > MAX_DATE) return MAX_DATE;
-        return next;
+        return next < MIN_DATE ? MIN_DATE : next > MAX_DATE ? MAX_DATE : next;
       }
-
       function getDDayText(dateStr) {
         const diff = Math.round((new Date(`${EXAM_DATE}T00:00:00`) - new Date(`${dateStr}T00:00:00`)) / 86400000);
         return diff === 0 ? 'D-Day' : diff > 0 ? `D-${diff}` : `D+${Math.abs(diff)}`;
       }
-
       function clampGoalToMonth(goal, maxDays) {
         const n = parseInt(goal, 10);
-        if (Number.isNaN(n) || n < 1) return 1;
-        return Math.min(n, maxDays);
+        return Number.isNaN(n) || n < 1 ? 1 : Math.min(n, maxDays);
       }
-
       function buildDefaultSchedule() {
         const sched = {};
         MONTHS_META.forEach((m) => {
@@ -1154,26 +963,21 @@
         });
         return sched;
       }
-
       function createDefaultMonthlyHabits() {
         const map = {};
-        ['2026-12', '2027-01', '2027-02', '2027-03'].forEach((k) => {
-          map[k] = JSON.parse(JSON.stringify(DEFAULT_HABITS));
-        });
-        ['2027-04', '2027-05', '2027-06', '2027-07'].forEach((k) => {
-          map[k] = [];
-        });
+        ['2026-12', '2027-01', '2027-02', '2027-03'].forEach((k) => { map[k] = JSON.parse(JSON.stringify(DEFAULT_HABITS)); });
+        ['2027-04', '2027-05', '2027-06', '2027-07'].forEach((k) => { map[k] = []; });
         return map;
       }
-
       function createDefaultState() {
         const autoDate = getAutoDefaultDate();
-        const autoMonth = autoDate.slice(0, 7);
         return {
+          _updatedAt: 0,
+          _sender: '',
           activeTab: 'tab-dashboard',
           selectedDate: autoDate,
-          calendarMonthKey: autoMonth,
-          habitMonthKey: autoMonth,
+          calendarMonthKey: autoDate.slice(0, 7),
+          habitMonthKey: autoDate.slice(0, 7),
           schedule: buildDefaultSchedule(),
           calendarSubjects: JSON.parse(JSON.stringify(DEFAULT_CAL_SUBJECTS)),
           customSchedules: {},
@@ -1197,65 +1001,31 @@
       let state = createDefaultState();
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          state = Object.assign(createDefaultState(), JSON.parse(raw));
+        if (raw) state = Object.assign(createDefaultState(), JSON.parse(raw));
+      } catch (e) { console.error(e); }
+
+      let editingScheduleId = null, editingMealId = null, editingWorkoutKey = null, editingCalSubjDate = null;
+      let isPaintingTimeGrid = false, toastTimer = null;
+      let suppressCloudPush = false;
+
+      function saveState(pushRemote = true) {
+        if (!suppressCloudPush) {
+          state._updatedAt = Date.now();
         }
-      } catch (e) {
-        console.error('State load error:', e);
-      }
-
-      const autoToday = getAutoDefaultDate();
-      state.selectedDate = autoToday;
-      state.calendarMonthKey = autoToday.slice(0, 7);
-      state.habitMonthKey = autoToday.slice(0, 7);
-
-      let editingScheduleId = null;
-      let editingMealId = null;
-      let editingWorkoutKey = null;
-      let editingCalSubjDate = null;
-      let isPaintingTimeGrid = false;
-      let toastTimer = null;
-      let ignoreNextCloudUpdate = false;
-
-      window.__onCloudStateUpdate = (jsonStr) => {
-        if (ignoreNextCloudUpdate) {
-          ignoreNextCloudUpdate = false;
-          return;
-        }
-        try {
-          const remote = JSON.parse(jsonStr);
-          if (remote && typeof remote === 'object') {
-            state = Object.assign(createDefaultState(), remote);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            renderActiveTab();
-          }
-        } catch (e) {
-          console.error('Cloud parse error:', e);
-        }
-      };
-
-      function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {
-          console.error('State save error:', e);
-        }
-        if (window.__cloudSync && window.__cloudSync.ready) {
-          ignoreNextCloudUpdate = true;
-          window.__cloudSync.save(state);
+        } catch (e) { console.error(e); }
+        if (pushRemote && !suppressCloudPush && typeof window.__pushSupabaseState === 'function') {
+          window.__pushSupabaseState(state);
         }
       }
 
       function showToast(msg) {
         const el = document.getElementById('toast');
         document.getElementById('toast-text').textContent = msg;
-        el.classList.remove('hidden');
-        el.classList.add('flex');
+        el.classList.remove('hidden'); el.classList.add('flex');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          el.classList.add('hidden');
-          el.classList.remove('flex');
-        }, 2200);
+        toastTimer = setTimeout(() => { el.classList.add('hidden'); el.classList.remove('flex'); }, 2200);
       }
 
       function getModeBadgeClass(mode) {
@@ -1267,227 +1037,151 @@
         if (mode === 'EXAM') return 'bg-examBg text-examText';
         return 'bg-restBg text-restText';
       }
-
-      function getModeDisplayLabel(mode) {
-        if (mode === 'EXAM') return '세무사 2차 시험';
-        if (mode === 'NONE') return '';
-        return mode;
-      }
-
+      function getModeDisplayLabel(mode) { return mode === 'EXAM' ? '세무사 2차 시험' : mode === 'NONE' ? '' : mode; }
       function getHabitsForMonth(monthKey) {
         if (!state.monthlyHabits) state.monthlyHabits = createDefaultMonthlyHabits();
         if (!Array.isArray(state.monthlyHabits[monthKey])) state.monthlyHabits[monthKey] = [];
         return state.monthlyHabits[monthKey];
       }
-
       function calcHabitMonthStats(monthKey) {
         const meta = MONTHS_META.find((m) => m.key === monthKey) || MONTHS_META[0];
         const habits = getHabitsForMonth(monthKey);
-        let done = 0;
-        let goal = 0;
+        let done = 0, goal = 0;
         const dailyCounts = Array(meta.days).fill(0);
         habits.forEach((h) => {
           goal += clampGoalToMonth(h.goal, meta.days);
           for (let d = 1; d <= meta.days; d++) {
-            if (state.habitChecks[`${toDateKey(meta.year, meta.month, d)}_${h.id}`]) {
-              done++;
-              dailyCounts[d - 1]++;
-            }
+            if (state.habitChecks[`${toDateKey(meta.year, meta.month, d)}_${h.id}`]) { done++; dailyCounts[d - 1]++; }
           }
         });
-        const pct = goal > 0 ? Math.min(100, Math.round((done / goal) * 100)) : 0;
-        return { done, goal, pct, dailyCounts, days: meta.days };
+        return { done, goal, pct: goal > 0 ? Math.min(100, Math.round((done / goal) * 100)) : 0, dailyCounts, days: meta.days };
       }
-
       function buildDonutSVG(pct, color = '#1b5e6a') {
         const c = Math.max(0, Math.min(100, Math.round(pct)));
-        const r = 38;
-        const circ = 2 * Math.PI * r;
-        const offset = circ - (c / 100) * circ;
-        return `
-          <svg viewBox="0 0 100 100" class="w-full h-full">
-            <circle cx="50" cy="50" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="11" />
-            <circle cx="50" cy="50" r="${r}" fill="none" stroke="${color}" stroke-width="11" stroke-linecap="round"
-              stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" transform="rotate(-90 50 50)" />
-            <text x="50" y="54" text-anchor="middle" font-size="18" font-weight="800" fill="#1e3a5f">${c}%</text>
-          </svg>
-        `;
+        const r = 38, circ = 2 * Math.PI * r, offset = circ - (c / 100) * circ;
+        return `<svg viewBox="0 0 100 100" class="w-full h-full"><circle cx="50" cy="50" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="11" /><circle cx="50" cy="50" r="${r}" fill="none" stroke="${color}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" transform="rotate(-90 50 50)" /><text x="50" y="54" text-anchor="middle" font-size="18" font-weight="800" fill="#1e3a5f">${c}%</text></svg>`;
       }
-
       function buildAreaChartSVG(dailyCounts, maxVal) {
-        const w = 520;
-        const h = 110;
-        const px = 12;
-        const py = 12;
-        const n = dailyCounts.length;
-        const safeMax = Math.max(1, maxVal);
+        const w = 520, h = 110, px = 12, py = 12, n = dailyCounts.length, safeMax = Math.max(1, maxVal);
         const step = n > 1 ? (w - px * 2) / (n - 1) : 0;
         const pts = dailyCounts.map((v, i) => [px + i * step, h - py - (v / safeMax) * (h - py * 2)]);
         const line = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
         const area = `${line} L${(px + (n - 1) * step).toFixed(1)},${(h - py).toFixed(1)} L${px},${(h - py).toFixed(1)} Z`;
-        return `
-          <svg viewBox="0 0 ${w} ${h}" class="w-full h-full" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="habitAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#1b5e6a" stop-opacity="0.28" />
-                <stop offset="100%" stop-color="#1b5e6a" stop-opacity="0.02" />
-              </linearGradient>
-            </defs>
-            <path d="${area}" fill="url(#habitAreaGrad)" />
-            <path d="${line}" fill="none" stroke="#1b5e6a" stroke-width="2" />
-          </svg>
-        `;
+        return `<svg viewBox="0 0 ${w} ${h}" class="w-full h-full" preserveAspectRatio="none"><defs><linearGradient id="habitAreaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1b5e6a" stop-opacity="0.28" /><stop offset="100%" stop-color="#1b5e6a" stop-opacity="0.02" /></linearGradient></defs><path d="${area}" fill="url(#habitAreaGrad)" /><path d="${line}" fill="none" stroke="#1b5e6a" stroke-width="2" /></svg>`;
       }
-
       function getScheduleItemsForDate(dateStr) {
         if (state.customSchedules[dateStr]) return state.customSchedules[dateStr];
         const mode = state.schedule[dateStr] || 'M1';
-        return (TIMETABLES[mode] || TIMETABLES.M1).items.map((it, idx) => ({
-          id: `${mode}_${idx}`,
-          time: it.time,
-          task: it.task,
-        }));
+        return (TIMETABLES[mode] || TIMETABLES.M1).items.map((it, idx) => ({ id: `${mode}_${idx}`, time: it.time, task: it.task }));
       }
-
       function ensureCustomSchedule(dateStr) {
-        if (!state.customSchedules[dateStr]) {
-          state.customSchedules[dateStr] = getScheduleItemsForDate(dateStr).map((it) => ({ ...it }));
-        }
+        if (!state.customSchedules[dateStr]) state.customSchedules[dateStr] = getScheduleItemsForDate(dateStr).map((it) => ({ ...it }));
       }
-
       function getMealChecksForDate(dateStr) {
         if (!state.mealChecks[dateStr]) state.mealChecks[dateStr] = {};
         return state.mealChecks[dateStr];
       }
-
       function getDietTotalsForDate(dateStr) {
         const checks = getMealChecksForDate(dateStr);
         return state.meals.reduce((acc, m) => {
-          if (checks[m.id]) {
-            acc.kcal += Number(m.kcal) || 0;
-            acc.carb += Number(m.carb) || 0;
-            acc.prot += Number(m.prot) || 0;
-            acc.fat += Number(m.fat) || 0;
-          }
+          if (checks[m.id]) { acc.kcal += Number(m.kcal) || 0; acc.carb += Number(m.carb) || 0; acc.prot += Number(m.prot) || 0; acc.fat += Number(m.fat) || 0; }
           return acc;
         }, { kcal: 0, carb: 0, prot: 0, fat: 0 });
       }
-
-      function getStudyTasksForDate(dateStr) {
-        if (!state.studyTasks[dateStr]) state.studyTasks[dateStr] = [];
-        return state.studyTasks[dateStr];
-      }
-
-      function getStudyGridForDate(dateStr) {
-        if (!state.studyTimeGrid[dateStr]) state.studyTimeGrid[dateStr] = {};
-        return state.studyTimeGrid[dateStr];
-      }
-
-      function calcActualStudyMinutes(dateStr) {
-        const grid = getStudyGridForDate(dateStr);
-        return Object.values(grid).filter((v) => v && v !== 'erase').length * 5;
-      }
-
+      function getStudyTasksForDate(dateStr) { if (!state.studyTasks[dateStr]) state.studyTasks[dateStr] = []; return state.studyTasks[dateStr]; }
+      function getStudyGridForDate(dateStr) { if (!state.studyTimeGrid[dateStr]) state.studyTimeGrid[dateStr] = {}; return state.studyTimeGrid[dateStr]; }
+      function calcActualStudyMinutes(dateStr) { return Object.values(getStudyGridForDate(dateStr)).filter((v) => v && v !== 'erase').length * 5; }
       function paintOrClearStudyRange(dateStr, timeRangeStr, subjectName, paint) {
         const parts = (timeRangeStr || '').split(/\s*[~\-–—]\s*/);
         if (parts.length < 2) return;
-        const s = formatSingleTime(parts[0]);
-        const e = formatSingleTime(parts[1]);
+        const s = formatSingleTime(parts[0]), e = formatSingleTime(parts[1]);
         if (!s || !e) return;
-        const [sh, sm] = s.split(':').map(Number);
-        const [eh, em] = e.split(':').map(Number);
-        const start = sh * 60 + sm;
-        const end = eh * 60 + em;
+        const [sh, sm] = s.split(':').map(Number), [eh, em] = e.split(':').map(Number);
+        const start = sh * 60 + sm, end = eh * 60 + em;
         if (end <= start) return;
-
-        const grid = getStudyGridForDate(dateStr);
-        const brushId = getBrushIdBySubjectName(subjectName);
+        const grid = getStudyGridForDate(dateStr), brushId = getBrushIdBySubjectName(subjectName);
         for (let t = start; t < end; t += 5) {
-          const h = Math.floor(t / 60);
-          const m = Math.floor((t % 60) / 5) * 5;
-          if (h >= 6 && h <= 21) {
-            const key = `${h}_${m}`;
-            if (paint) grid[key] = brushId;
-            else delete grid[key];
-          }
+          const h = Math.floor(t / 60), m = Math.floor((t % 60) / 5) * 5;
+          if (h >= 6 && h <= 21) { const key = `${h}_${m}`; if (paint) grid[key] = brushId; else delete grid[key]; }
         }
       }
-
       function updateDDayBadges() {
         const text = getDDayText(state.selectedDate);
         document.getElementById('header-dday-desktop').textContent = text;
         document.getElementById('header-dday-mobile').textContent = text;
       }
 
-      function switchTab(tabId) {
-        const validTabs = ['tab-dashboard', 'tab-calendar', 'tab-study', 'tab-workout-diet', 'tab-habit'];
-        const target = validTabs.includes(tabId) ? tabId : 'tab-dashboard';
-        state.activeTab = target;
-        editingScheduleId = null;
-        editingMealId = null;
-        editingWorkoutKey = null;
-        saveState();
-
-        document.querySelectorAll('.tab-panel').forEach((panel) => {
-          panel.classList.toggle('active', panel.id === target);
-        });
+      function renderActiveTab() {
+        updateDDayBadges();
+        const target = state.activeTab || 'tab-dashboard';
+        document.querySelectorAll('.tab-panel').forEach((panel) => panel.classList.toggle('active', panel.id === target));
         document.querySelectorAll('.tab-btn').forEach((btn) => {
           const active = btn.dataset.tab === target;
-          btn.classList.toggle('bg-white', active);
-          btn.classList.toggle('text-navy', active);
-          btn.classList.toggle('shadow-sm', active);
-          btn.classList.toggle('text-slate-600', !active);
+          btn.classList.toggle('bg-white', active); btn.classList.toggle('text-navy', active);
+          btn.classList.toggle('shadow-sm', active); btn.classList.toggle('text-slate-600', !active);
         });
         document.querySelectorAll('.mobile-tab-btn').forEach((btn) => {
           const active = btn.dataset.tab === target;
-          btn.classList.toggle('text-navy', active);
-          btn.classList.toggle('font-bold', active);
-          btn.classList.toggle('text-slate-500', !active);
-          btn.classList.toggle('font-semibold', !active);
+          btn.classList.toggle('text-navy', active); btn.classList.toggle('font-bold', active);
+          btn.classList.toggle('text-slate-500', !active); btn.classList.toggle('font-semibold', !active);
         });
-        window.scrollTo({ top: 0, behavior: 'instant' });
-        document.documentElement.scrollTop = 0;
-        document.body.scrollTop = 0;
-        const mainEl = document.querySelector('main');
-        if (mainEl) mainEl.scrollTop = 0;
-        renderActiveTab();
+        if (target === 'tab-dashboard') renderDashboard();
+        else if (target === 'tab-calendar') renderCalendar();
+        else if (target === 'tab-study') renderStudy();
+        else if (target === 'tab-workout-diet') renderWorkoutDiet();
+        else if (target === 'tab-habit') renderHabits();
       }
+      window.renderAll = renderActiveTab;
 
-      function renderActiveTab() {
-        updateDDayBadges();
-        if (state.activeTab === 'tab-dashboard') renderDashboard();
-        else if (state.activeTab === 'tab-calendar') renderCalendar();
-        else if (state.activeTab === 'tab-study') renderStudy();
-        else if (state.activeTab === 'tab-workout-diet') renderWorkoutDiet();
-        else if (state.activeTab === 'tab-habit') renderHabits();
+      // 클라우드에서 내려온 데이터는 기기별 selectedDate/activeTab을 유지한 채 본문 데이터만 반영
+      window.__applyRemoteState = function (remote) {
+        if (!remote || typeof remote !== 'object') return;
+        const keepDate = state.selectedDate;
+        const keepTab = state.activeTab;
+        const keepCalMonth = state.calendarMonthKey;
+        const keepHabitMonth = state.habitMonthKey;
+
+        const merged = Object.assign(createDefaultState(), remote);
+        merged.selectedDate = keepDate || merged.selectedDate;
+        merged.activeTab = keepTab || merged.activeTab;
+        merged.calendarMonthKey = keepCalMonth || merged.calendarMonthKey;
+        merged.habitMonthKey = keepHabitMonth || merged.habitMonthKey;
+
+        state = merged;
+        suppressCloudPush = true;
+        saveState(false);
+        suppressCloudPush = false;
+        renderActiveTab();
+      };
+
+      function switchTab(tabId) {
+        const validTabs = ['tab-dashboard', 'tab-calendar', 'tab-study', 'tab-workout-diet', 'tab-habit'];
+        state.activeTab = validTabs.includes(tabId) ? tabId : 'tab-dashboard';
+        editingScheduleId = null; editingMealId = null; editingWorkoutKey = null;
+        saveState(false);
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        renderActiveTab();
       }
 
       function setSelectedDate(val) {
         if (val >= MIN_DATE && val <= MAX_DATE) {
           state.selectedDate = val;
           editingScheduleId = null;
-          saveState();
+          saveState(false);
           renderActiveTab();
         }
       }
 
-      // 1. 대시보드 렌더링
+      // 1. 대시보드
       function renderDashboard() {
-        const dateStr = state.selectedDate;
-        const mode = state.schedule[dateStr] || 'M1';
-        const dow = getDayOfWeek(dateStr);
-
+        const dateStr = state.selectedDate, mode = state.schedule[dateStr] || 'M1', dow = getDayOfWeek(dateStr);
         document.getElementById('dash-date-input').value = dateStr;
         document.getElementById('dash-prev-day').disabled = dateStr <= MIN_DATE;
         document.getElementById('dash-next-day').disabled = dateStr >= MAX_DATE;
-
         const badge = document.getElementById('dash-mode-badge');
         badge.textContent = `${DAY_NAMES_KO[dow]} · ${getModeDisplayLabel(mode)}`;
         badge.className = `shrink-0 inline-flex items-center justify-center whitespace-nowrap rounded-full px-3 py-1 text-xs sm:text-sm font-extrabold ${getModeBadgeClass(mode)}`;
-
-        const targetInfo = MODE_NET_TARGETS[mode] || MODE_NET_TARGETS.M1;
-        document.getElementById('dash-study-target').textContent = targetInfo.label;
-
+        document.getElementById('dash-study-target').textContent = (MODE_NET_TARGETS[mode] || MODE_NET_TARGETS.M1).label;
         const isCustom = !!state.customSchedules[dateStr];
         document.getElementById('dash-custom-badge').classList.toggle('hidden', !isCustom);
         document.getElementById('btn-restore-default-schedule').classList.toggle('hidden', !isCustom);
@@ -1495,7 +1189,6 @@
         const items = getScheduleItemsForDate(dateStr);
         if (!state.timelineChecks[dateStr]) state.timelineChecks[dateStr] = {};
         const checkMap = state.timelineChecks[dateStr];
-
         const listEl = document.getElementById('dash-timeline-list');
         listEl.innerHTML = '';
         let doneCount = 0;
@@ -1503,40 +1196,6 @@
         items.forEach((item) => {
           const isDone = !!checkMap[item.id];
           if (isDone) doneCount++;
-
-          if (editingScheduleId === item.id) {
-            const editRow = document.createElement('div');
-            editRow.className = 'flex flex-col gap-2 rounded-2xl border border-navy/30 bg-slate-50 p-3 sm:flex-row sm:items-center';
-            editRow.innerHTML = `
-              <input type="text" id="edit-time-input" value="${escapeHtml(item.time)}" class="w-full sm:w-36 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-navy" />
-              <input type="text" id="edit-task-input" value="${escapeHtml(item.task)}" class="flex-1 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium" />
-              <div class="flex gap-1.5">
-                <button type="button" id="edit-save-btn" class="rounded-xl bg-navy px-3 py-1.5 text-xs font-bold text-white">저장</button>
-                <button type="button" id="edit-cancel-btn" class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600">취소</button>
-              </div>
-            `;
-            editRow.querySelector('#edit-save-btn').addEventListener('click', () => {
-              const task = editRow.querySelector('#edit-task-input').value.trim();
-              if (!task) return showToast('일정 내용을 입력해주세요.');
-              const time = normalizeTimeRange(editRow.querySelector('#edit-time-input').value) || '00:00';
-              ensureCustomSchedule(dateStr);
-              const idx = state.customSchedules[dateStr].findIndex((x) => x.id === item.id);
-              if (idx > -1) {
-                state.customSchedules[dateStr][idx] = { id: item.id, time, task };
-                state.customSchedules[dateStr] = sortScheduleItems(state.customSchedules[dateStr]);
-              }
-              editingScheduleId = null;
-              saveState();
-              renderDashboard();
-            });
-            editRow.querySelector('#edit-cancel-btn').addEventListener('click', () => {
-              editingScheduleId = null;
-              renderDashboard();
-            });
-            listEl.appendChild(editRow);
-            return;
-          }
-
           const row = document.createElement('div');
           row.className = `flex items-start sm:items-center gap-2.5 sm:gap-3 rounded-2xl border px-3 sm:px-3.5 py-2.5 transition ${isDone ? 'border-tealText/30 bg-tealBg/40 text-slate-400' : 'border-slate-100 bg-slate-50/70 text-slate-700'}`;
           row.innerHTML = `
@@ -1547,27 +1206,19 @@
                 <span class="text-xs sm:text-sm font-medium break-words whitespace-normal leading-snug ${isDone ? 'line-through text-slate-400' : ''}">${escapeHtml(item.task)}</span>
               </div>
             </label>
-            <div class="flex items-center gap-1 shrink-0 pt-0.5 sm:pt-0">
-              <button type="button" data-edit="${item.id}" class="rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-500 hover:bg-white hover:text-navy">수정</button>
+            <div class="flex items-center gap-1 shrink-0">
               <button type="button" data-del="${item.id}" class="rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-400 hover:bg-white hover:text-rose-600">삭제</button>
             </div>
           `;
           row.querySelector('input[type="checkbox"]').addEventListener('change', (e) => {
-            if (e.target.checked) checkMap[item.id] = true;
-            else delete checkMap[item.id];
-            saveState();
-            renderDashboard();
-          });
-          row.querySelector('[data-edit]').addEventListener('click', () => {
-            editingScheduleId = item.id;
-            renderDashboard();
+            if (e.target.checked) checkMap[item.id] = true; else delete checkMap[item.id];
+            saveState(true); renderDashboard();
           });
           row.querySelector('[data-del]').addEventListener('click', () => {
             ensureCustomSchedule(dateStr);
             state.customSchedules[dateStr] = state.customSchedules[dateStr].filter((x) => x.id !== item.id);
             delete checkMap[item.id];
-            saveState();
-            renderDashboard();
+            saveState(true); renderDashboard();
           });
           listEl.appendChild(row);
         });
@@ -1576,18 +1227,13 @@
         document.getElementById('dash-timeline-progress-text').textContent = `${doneCount} / ${items.length} 완료`;
         document.getElementById('dash-timeline-progress-bar').style.width = `${pctTime}%`;
 
-        // 운동 요약
-        const wRoutine = state.workoutRoutines[dow];
-        const wChecked = state.workoutChecks[dateStr] || [];
+        const wRoutine = state.workoutRoutines[dow], wChecked = state.workoutChecks[dateStr] || [];
         const wBadge = document.getElementById('dash-workout-day-badge');
-        wBadge.textContent = wRoutine.day;
-        wBadge.className = `rounded-full px-2.5 py-0.5 text-[11px] font-bold ${wRoutine.badgeCls}`;
+        wBadge.textContent = wRoutine.day; wBadge.className = `rounded-full px-2.5 py-0.5 text-[11px] font-bold ${wRoutine.badgeCls}`;
         document.getElementById('dash-workout-title').textContent = wRoutine.title;
         document.getElementById('dash-workout-progress-text').textContent = `${wChecked.length} / ${wRoutine.items.length}`;
         document.getElementById('dash-workout-progress-bar').style.width = `${wRoutine.items.length ? Math.round((wChecked.length / wRoutine.items.length) * 100) : 0}%`;
-
-        const wList = document.getElementById('dash-workout-list');
-        wList.innerHTML = '';
+        const wList = document.getElementById('dash-workout-list'); wList.innerHTML = '';
         wRoutine.items.forEach((item, idx) => {
           const done = wChecked.includes(idx);
           const lbl = document.createElement('label');
@@ -1596,16 +1242,13 @@
           lbl.querySelector('input').addEventListener('change', () => {
             const arr = [...(state.workoutChecks[dateStr] || [])];
             const pos = arr.indexOf(idx);
-            if (pos > -1) arr.splice(pos, 1);
-            else arr.push(idx);
+            if (pos > -1) arr.splice(pos, 1); else arr.push(idx);
             state.workoutChecks[dateStr] = arr;
-            saveState();
-            renderDashboard();
+            saveState(true); renderDashboard();
           });
           wList.appendChild(lbl);
         });
 
-        // 식단 요약
         const t = getDietTotalsForDate(dateStr);
         document.getElementById('dash-kcal-text').textContent = Math.round(t.kcal).toLocaleString();
         document.getElementById('dash-kcal-bar').style.width = `${Math.min(100, (t.kcal / 1800) * 100)}%`;
@@ -1613,1008 +1256,412 @@
         document.getElementById('dash-prot-text').textContent = `${t.prot.toFixed(1)} / 130g`;
         document.getElementById('dash-fat-text').textContent = `${t.fat.toFixed(1)} / 50g`;
 
-        const mChecks = getMealChecksForDate(dateStr);
-        const qMeals = document.getElementById('dash-quick-meals');
-        qMeals.innerHTML = '';
+        const mChecks = getMealChecksForDate(dateStr), qMeals = document.getElementById('dash-quick-meals'); qMeals.innerHTML = '';
         state.meals.forEach((m) => {
           const done = !!mChecks[m.id];
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = `rounded-full px-2.5 py-1 text-[11px] font-bold transition ${done ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
           btn.textContent = `${done ? '✓ ' : ''}${m.short || m.title}`;
-          btn.addEventListener('click', () => {
-            mChecks[m.id] = !done;
-            saveState();
-            renderDashboard();
-          });
+          btn.addEventListener('click', () => { mChecks[m.id] = !done; saveState(true); renderDashboard(); });
           qMeals.appendChild(btn);
         });
 
-        // 해빗 요약
-        const curMonthKey = dateStr.slice(0, 7);
-        const mStats = calcHabitMonthStats(curMonthKey);
+        const curMonthKey = dateStr.slice(0, 7), mStats = calcHabitMonthStats(curMonthKey);
         document.getElementById('dash-habit-pct').textContent = `${mStats.pct}%`;
         document.getElementById('dash-habit-month-label').textContent = `${curMonthKey.replace('-', '년 ')}월 누적`;
         document.getElementById('dash-habit-summary').textContent = `${mStats.done} / ${mStats.goal} 회 달성`;
         document.getElementById('dash-donut-container').innerHTML = buildDonutSVG(mStats.pct);
 
-        const qHabits = document.getElementById('dash-quick-habits');
-        qHabits.innerHTML = '';
+        const qHabits = document.getElementById('dash-quick-habits'); qHabits.innerHTML = '';
         const monthHabits = getHabitsForMonth(curMonthKey);
-        if (!monthHabits.length) {
-          qHabits.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-2">이 달에 등록된 해빗이 없습니다.</p>`;
-        } else {
-          monthHabits.forEach((h) => {
-            const k = `${dateStr}_${h.id}`;
-            const done = !!state.habitChecks[k];
-            const lbl = document.createElement('label');
-            lbl.className = 'flex cursor-pointer items-center gap-2 rounded-xl bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700';
-            lbl.innerHTML = `<input type="checkbox" ${done ? 'checked' : ''} class="h-3.5 w-3.5 rounded accent-teal-700" /><span class="${done ? 'line-through text-slate-400' : ''}">${escapeHtml(h.name)}</span>`;
-            lbl.querySelector('input').addEventListener('change', (e) => {
-              if (e.target.checked) state.habitChecks[k] = true;
-              else delete state.habitChecks[k];
-              saveState();
-              renderDashboard();
-            });
-            qHabits.appendChild(lbl);
+        if (!monthHabits.length) qHabits.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-2">이 달에 등록된 해빗이 없습니다.</p>`;
+        else monthHabits.forEach((h) => {
+          const k = `${dateStr}_${h.id}`, done = !!state.habitChecks[k];
+          const lbl = document.createElement('label');
+          lbl.className = 'flex cursor-pointer items-center gap-2 rounded-xl bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700';
+          lbl.innerHTML = `<input type="checkbox" ${done ? 'checked' : ''} class="h-3.5 w-3.5 rounded accent-teal-700" /><span class="${done ? 'line-through text-slate-400' : ''}">${escapeHtml(h.name)}</span>`;
+          lbl.querySelector('input').addEventListener('change', (e) => {
+            if (e.target.checked) state.habitChecks[k] = true; else delete state.habitChecks[k];
+            saveState(true); renderDashboard();
           });
-        }
+          qHabits.appendChild(lbl);
+        });
       }
 
-      // 2. 캘린더 & 시간표 렌더링
+      // 2. 캘린더
       function openCalSubjectModal(dateKey) {
         editingCalSubjDate = dateKey;
         document.getElementById('cal-subj-modal-title').textContent = `${dateKey} 과목 / 일정 수정`;
         document.getElementById('cal-subj-input').value = state.calendarSubjects[dateKey] || '';
-        const modal = document.getElementById('cal-subj-modal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
+        const modal = document.getElementById('cal-subj-modal'); modal.classList.remove('hidden'); modal.classList.add('flex');
       }
-
       function closeCalSubjectModal() {
         editingCalSubjDate = null;
-        const modal = document.getElementById('cal-subj-modal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+        const modal = document.getElementById('cal-subj-modal'); modal.classList.add('hidden'); modal.classList.remove('flex');
       }
-
       function renderCalendar() {
         const idx = MONTHS_META.findIndex((m) => m.key === state.calendarMonthKey);
-        const meta = MONTHS_META[idx > -1 ? idx : 1];
-        const isSecondHalf = meta.key >= '2027-04';
-
+        const meta = MONTHS_META[idx > -1 ? idx : 1], isSecondHalf = meta.key >= '2027-04';
         document.getElementById('cal-title').textContent = `${meta.year} ${meta.name}`;
-        document.getElementById('cal-prev-btn').disabled = idx <= 0;
-        document.getElementById('cal-next-btn').disabled = idx >= MONTHS_META.length - 1;
-
-        const pills = document.getElementById('cal-month-pills');
-        pills.innerHTML = '';
+        document.getElementById('cal-prev-btn').disabled = idx <= 0; document.getElementById('cal-next-btn').disabled = idx >= MONTHS_META.length - 1;
+        const pills = document.getElementById('cal-month-pills'); pills.innerHTML = '';
         MONTHS_META.forEach((m) => {
-          const b = document.createElement('button');
-          b.type = 'button';
+          const b = document.createElement('button'); b.type = 'button';
           b.className = `w-full whitespace-nowrap rounded-lg px-0.5 py-1.5 text-[11px] sm:text-xs font-bold text-center transition ${m.key === meta.key ? 'bg-navy text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
           b.textContent = m.label;
-          b.addEventListener('click', () => {
-            state.calendarMonthKey = m.key;
-            saveState();
-            renderCalendar();
-          });
+          b.addEventListener('click', () => { state.calendarMonthKey = m.key; saveState(false); renderCalendar(); });
           pills.appendChild(b);
         });
-
-        const counts = { M1: 0, M2: 0, M3: 0, M4: 0, M5: 0, 휴식: 0 };
-        const grid = document.getElementById('cal-grid');
-        grid.innerHTML = '';
-
-        for (let i = 0; i < meta.startDay; i++) {
-          const blank = document.createElement('div');
-          blank.className = 'cal-cell-mobile min-h-[100px] bg-slate-50/70';
-          grid.appendChild(blank);
-        }
-
+        const counts = { M1: 0, M2: 0, M3: 0, M4: 0, M5: 0, 휴식: 0 }, grid = document.getElementById('cal-grid'); grid.innerHTML = '';
+        for (let i = 0; i < meta.startDay; i++) { const blank = document.createElement('div'); blank.className = 'cal-cell-mobile min-h-[100px] bg-slate-50/70'; grid.appendChild(blank); }
         for (let d = 1; d <= meta.days; d++) {
-          const dKey = toDateKey(meta.year, meta.month, d);
-          const beforeStart = dKey < MIN_DATE;
-          const afterExam = dKey > EXAM_DATE;
+          const dKey = toDateKey(meta.year, meta.month, d), beforeStart = dKey < MIN_DATE, afterExam = dKey > EXAM_DATE;
           const mode = (beforeStart || afterExam) ? 'NONE' : (state.schedule[dKey] || (isSecondHalf ? 'M3' : 'M1'));
           if (!beforeStart && !afterExam && counts[mode] !== undefined) counts[mode]++;
-
-          const col = (meta.startDay + d - 1) % 7;
-          const holidayName = HOLIDAYS_2027[dKey] || '';
-          const isFirstExam = dKey === FIRST_EXAM_DATE;
-          const isFinalExam = dKey === EXAM_DATE;
+          const col = (meta.startDay + d - 1) % 7, holidayName = HOLIDAYS_2027[dKey] || '', isFirstExam = dKey === FIRST_EXAM_DATE, isFinalExam = dKey === EXAM_DATE;
           const isRedDay = col === 0 || !!holidayName || isFirstExam || isFinalExam;
           const numColor = (beforeStart || afterExam) ? 'text-slate-300' : isRedDay ? 'text-examText' : col === 6 ? 'text-orangeText' : 'text-slate-800';
-
           const cell = document.createElement('div');
           cell.className = `cal-cell-mobile flex min-h-[100px] flex-col justify-between p-1.5 sm:p-2 ${(beforeStart || afterExam) ? 'bg-slate-50/50' : 'bg-white'}`;
-
-          let html = `
-            <div class="flex items-center gap-0.5 sm:gap-1 min-w-0">
-              <span class="cal-day-num text-sm font-extrabold shrink-0 ${numColor}">${d}</span>
-              ${holidayName ? `<span class="cal-holiday-label text-[9px] font-bold text-examText truncate">${holidayName}</span>` : ''}
-            </div>
-          `;
-
+          let html = `<div class="flex items-center gap-0.5 sm:gap-1 min-w-0"><span class="cal-day-num text-sm font-extrabold shrink-0 ${numColor}">${d}</span>${holidayName ? `<span class="cal-holiday-label text-[9px] font-bold text-examText truncate">${holidayName}</span>` : ''}</div>`;
           if (!beforeStart && !afterExam) {
             html += `<button type="button" data-mode="${dKey}" class="cal-mode-btn mt-1 w-full rounded-lg py-1 px-1 text-center text-[11px] font-bold ${getModeBadgeClass(mode)}">${getModeDisplayLabel(mode)}</button>`;
-            if (isFirstExam) {
-              html += `<div class="cal-subj-chip mt-1 w-full rounded-lg bg-examBg py-0.5 px-1 text-center text-[10px] font-extrabold text-examText border border-examText/20">1차 시험</div>`;
-            }
+            if (isFirstExam) html += `<div class="cal-subj-chip mt-1 w-full rounded-lg bg-examBg py-0.5 px-1 text-center text-[10px] font-extrabold text-examText border border-examText/20">1차 시험</div>`;
             if (!isFinalExam) {
               const raw = state.calendarSubjects[dKey] || '';
               if (raw.trim()) {
-                const chips = raw.split(/[|\n]/).map((s) => s.trim()).filter(Boolean)
-                  .map((p) => `<div class="cal-subj-chip rounded px-1.5 py-0.5 text-[10px] font-bold truncate" style="${getCalSubjectChipStyle(p)}">${escapeHtml(formatCalendarSubjectText(p))}</div>`)
-                  .join('');
+                const chips = raw.split(/[|\n]/).map((s) => s.trim()).filter(Boolean).map((p) => `<div class="cal-subj-chip rounded px-1.5 py-0.5 text-[10px] font-bold truncate" style="${getCalSubjectChipStyle(p)}">${escapeHtml(formatCalendarSubjectText(p))}</div>`).join('');
                 html += `<button type="button" data-subj="${dKey}" class="mt-1 w-full space-y-0.5 text-left">${chips}</button>`;
-              } else {
-                html += `<button type="button" data-subj="${dKey}" class="cal-subj-chip mt-1 w-full rounded border border-dashed border-slate-200 py-0.5 text-[9px] font-semibold text-slate-300 hover:border-navy/40 hover:text-navy">+ 과목</button>`;
-              }
+              } else html += `<button type="button" data-subj="${dKey}" class="cal-subj-chip mt-1 w-full rounded border border-dashed border-slate-200 py-0.5 text-[9px] font-semibold text-slate-300 hover:border-navy/40 hover:text-navy">+ 과목</button>`;
             }
           }
-
           cell.innerHTML = html;
-
           const mBtn = cell.querySelector('[data-mode]');
-          if (mBtn) {
-            mBtn.addEventListener('click', () => {
-              if (isFinalExam) return showToast('2027년 7월 24일은 세무사 2차 시험일입니다.');
-              const order = isSecondHalf ? ['M3', 'M4', 'M5', '휴식'] : ['M1', 'M2', '휴식'];
-              const nextMode = order[(order.indexOf(mode) + 1) % order.length];
-              state.schedule[dKey] = nextMode;
-              saveState();
-              renderCalendar();
-            });
-          }
-
+          if (mBtn) mBtn.addEventListener('click', () => {
+            if (isFinalExam) return showToast('2027년 7월 24일은 세무사 2차 시험일입니다.');
+            const order = isSecondHalf ? ['M3', 'M4', 'M5', '휴식'] : ['M1', 'M2', '휴식'];
+            state.schedule[dKey] = order[(order.indexOf(mode) + 1) % order.length];
+            saveState(true); renderCalendar();
+          });
           const sBtn = cell.querySelector('[data-subj]');
           if (sBtn) sBtn.addEventListener('click', () => openCalSubjectModal(dKey));
           grid.appendChild(cell);
         }
-
         const trailing = (7 - ((meta.startDay + meta.days) % 7)) % 7;
-        for (let i = 0; i < trailing; i++) {
-          const blank = document.createElement('div');
-          blank.className = 'cal-cell-mobile min-h-[100px] bg-slate-50/70';
-          grid.appendChild(blank);
-        }
-
+        for (let i = 0; i < trailing; i++) { const blank = document.createElement('div'); blank.className = 'cal-cell-mobile min-h-[100px] bg-slate-50/70'; grid.appendChild(blank); }
         document.getElementById('cal-summary-badges').innerHTML = isSecondHalf
-          ? `<span class="rounded-full bg-blue-100 text-blue-800 px-3 py-1">M3: ${counts.M3}일</span>
-             <span class="rounded-full bg-purpleBg text-purpleText px-3 py-1">M4: ${counts.M4}일</span>
-             <span class="rounded-full bg-pink-100 text-pink-800 px-3 py-1">M5: ${counts.M5}일</span>
-             <span class="rounded-full bg-restBg text-restText px-3 py-1">휴식: ${counts.휴식}일</span>`
-          : `<span class="rounded-full bg-tealBg text-tealText px-3 py-1">M1: ${counts.M1}일</span>
-             <span class="rounded-full bg-orangeBg text-orangeText px-3 py-1">M2: ${counts.M2}일</span>
-             <span class="rounded-full bg-restBg text-restText px-3 py-1">휴식: ${counts.휴식}일</span>`;
-
+          ? `<span class="rounded-full bg-blue-100 text-blue-800 px-3 py-1">M3: ${counts.M3}일</span><span class="rounded-full bg-purpleBg text-purpleText px-3 py-1">M4: ${counts.M4}일</span><span class="rounded-full bg-pink-100 text-pink-800 px-3 py-1">M5: ${counts.M5}일</span><span class="rounded-full bg-restBg text-restText px-3 py-1">휴식: ${counts.휴식}일</span>`
+          : `<span class="rounded-full bg-tealBg text-tealText px-3 py-1">M1: ${counts.M1}일</span><span class="rounded-full bg-orangeBg text-orangeText px-3 py-1">M2: ${counts.M2}일</span><span class="rounded-full bg-restBg text-restText px-3 py-1">휴식: ${counts.휴식}일</span>`;
         const modes = isSecondHalf ? ['M3', 'M4', 'M5'] : ['M1', 'M2'];
-        document.getElementById('timetable-section-sub').textContent = isSecondHalf
-          ? '2027.04 ~ 2027.07 (M3 / M4 / M5 / 휴식)'
-          : '2026.12 ~ 2027.03 (M1 / M2 / 휴식)';
-
+        document.getElementById('timetable-section-sub').textContent = isSecondHalf ? '2027.04 ~ 2027.07 (M3 / M4 / M5 / 휴식)' : '2026.12 ~ 2027.03 (M1 / M2 / 휴식)';
         const cards = document.getElementById('timetable-cards-container');
         cards.className = `grid grid-cols-2 gap-2.5 sm:gap-6 ${isSecondHalf ? 'md:grid-cols-3' : 'md:grid-cols-2'}`;
         cards.innerHTML = modes.map((k) => {
           const info = TIMETABLES[k];
-          const net = MODE_NET_TARGETS[k].label;
-          return `
-            <div class="rounded-2xl sm:rounded-3xl bg-white p-3 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between min-w-0">
-              <div>
-                <div class="mb-2.5 sm:mb-4 flex items-center gap-1.5 sm:gap-2">
-                  <span class="h-3 w-3 sm:h-4 sm:w-4 rounded sm:rounded-md shrink-0" style="background:${info.dotColor}"></span>
-                  <h4 class="text-sm sm:text-lg font-extrabold text-navy">${k}</h4>
-                </div>
-                <ul class="divide-y divide-slate-100 text-[10px] sm:text-sm">
-                  ${info.items.map((it) => `<li class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-3 py-1.5 sm:py-2"><span class="sm:w-28 shrink-0 font-bold text-slate-500">${it.time}</span><span class="font-semibold text-slate-800 break-words leading-tight">${it.task}</span></li>`).join('')}
-                </ul>
-              </div>
-              <div class="mt-3 sm:mt-4 pt-2 sm:pt-3 border-t border-slate-100">
-                <span class="inline-block rounded-full px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-bold ${getModeBadgeClass(k)}">순공부: ${net}</span>
-              </div>
-            </div>
-          `;
+          return `<div class="rounded-2xl sm:rounded-3xl bg-white p-3 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between min-w-0"><div><div class="mb-2.5 sm:mb-4 flex items-center gap-1.5 sm:gap-2"><span class="h-3 w-3 sm:h-4 sm:w-4 rounded sm:rounded-md shrink-0" style="background:${info.dotColor}"></span><h4 class="text-sm sm:text-lg font-extrabold text-navy">${k}</h4></div><ul class="divide-y divide-slate-100 text-[10px] sm:text-sm">${info.items.map((it) => `<li class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-3 py-1.5 sm:py-2"><span class="sm:w-28 shrink-0 font-bold text-slate-500">${it.time}</span><span class="font-semibold text-slate-800 break-words leading-tight">${it.task}</span></li>`).join('')}</ul></div><div class="mt-3 sm:mt-4 pt-2 sm:pt-3 border-t border-slate-100"><span class="inline-block rounded-full px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-bold ${getModeBadgeClass(k)}">순공부: ${MODE_NET_TARGETS[k].label}</span></div></div>`;
         }).join('');
       }
 
-      // 3. 공부 세부사항 렌더링
+      // 3. 공부 세부사항
       function renderStudy() {
-        const dateStr = state.selectedDate;
-        const curMode = state.schedule[dateStr] || 'M1';
-        const dow = getDayOfWeek(dateStr);
-
+        const dateStr = state.selectedDate, curMode = state.schedule[dateStr] || 'M1', dow = getDayOfWeek(dateStr);
         document.getElementById('study-date-input').value = dateStr;
-        document.getElementById('study-prev-day').disabled = dateStr <= MIN_DATE;
-        document.getElementById('study-next-day').disabled = dateStr >= MAX_DATE;
-
+        document.getElementById('study-prev-day').disabled = dateStr <= MIN_DATE; document.getElementById('study-next-day').disabled = dateStr >= MAX_DATE;
         const sModeBadge = document.getElementById('study-mode-badge');
-        sModeBadge.textContent = `${DAY_NAMES_KO[dow]} · ${getModeDisplayLabel(curMode)}`;
-        sModeBadge.className = `rounded-full px-3 py-1 text-xs font-extrabold ${getModeBadgeClass(curMode)}`;
-
-        document.getElementById('study-goal-1').value = state.studyGoals[0] || '';
-        document.getElementById('study-goal-2').value = state.studyGoals[1] || '';
-        document.getElementById('study-goal-3').value = state.studyGoals[2] || '';
-
-        const targetInfo = MODE_NET_TARGETS[curMode] || MODE_NET_TARGETS.M1;
-        document.getElementById('study-target-time').textContent = targetInfo.label;
-        const modeBadge = document.getElementById('study-target-mode-badge');
-        modeBadge.textContent = `${getModeDisplayLabel(curMode)}`;
-        modeBadge.className = `rounded-full px-2 py-0.5 text-[10px] font-extrabold ${getModeBadgeClass(curMode)}`;
-
+        sModeBadge.textContent = `${DAY_NAMES_KO[dow]} · ${getModeDisplayLabel(curMode)}`; sModeBadge.className = `rounded-full px-3 py-1 text-xs font-extrabold ${getModeBadgeClass(curMode)}`;
+        document.getElementById('study-goal-1').value = state.studyGoals[0] || ''; document.getElementById('study-goal-2').value = state.studyGoals[1] || ''; document.getElementById('study-goal-3').value = state.studyGoals[2] || '';
+        document.getElementById('study-target-time').textContent = (MODE_NET_TARGETS[curMode] || MODE_NET_TARGETS.M1).label;
+        const modeBadge = document.getElementById('study-target-mode-badge'); modeBadge.textContent = getModeDisplayLabel(curMode); modeBadge.className = `rounded-full px-2 py-0.5 text-[10px] font-extrabold ${getModeBadgeClass(curMode)}`;
         const actualMins = calcActualStudyMinutes(dateStr);
         document.getElementById('study-actual-time').textContent = `${Math.floor(actualMins / 60)}시간 ${pad2(actualMins % 60)}분`;
 
-        const brushBar = document.getElementById('study-brush-bar');
-        brushBar.innerHTML = '';
+        const brushBar = document.getElementById('study-brush-bar'); brushBar.innerHTML = '';
         STUDY_BRUSHES.forEach((b) => {
-          const active = state.studyActiveBrush === b.id;
-          const btn = document.createElement('button');
-          btn.type = 'button';
+          const active = state.studyActiveBrush === b.id, btn = document.createElement('button'); btn.type = 'button';
           btn.className = `flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition ${active ? 'border-navy ring-2 ring-navy/20 bg-slate-50 text-navy' : 'border-slate-200 bg-white text-slate-700'}`;
           btn.innerHTML = `<span class="h-4 w-4 rounded border shrink-0" style="background:${b.color};border-color:${b.point}"></span><span>${b.label}</span>`;
-          btn.addEventListener('click', () => {
-            state.studyActiveBrush = b.id;
-            saveState();
-            renderStudy();
-          });
+          btn.addEventListener('click', () => { state.studyActiveBrush = b.id; saveState(false); renderStudy(); });
           brushBar.appendChild(btn);
         });
-        const activeBrush = STUDY_BRUSHES.find((b) => b.id === state.studyActiveBrush) || STUDY_BRUSHES[0];
-        document.getElementById('study-active-brush-label').textContent = activeBrush.label;
+        document.getElementById('study-active-brush-label').textContent = (STUDY_BRUSHES.find((b) => b.id === state.studyActiveBrush) || STUDY_BRUSHES[0]).label;
 
-        const tasks = getStudyTasksForDate(dateStr);
-        const tbody = document.getElementById('study-tasks-tbody');
-        tbody.innerHTML = '';
+        const tasks = getStudyTasksForDate(dateStr), tbody = document.getElementById('study-tasks-tbody'); tbody.innerHTML = '';
         let doneCnt = 0;
-
         tasks.forEach((t) => {
           if (t.done) doneCnt++;
           const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td class="border-r border-slate-100 px-1 sm:px-2 py-2 text-center font-bold text-navy break-words">${escapeHtml(t.subject)}</td>
-            <td class="border-r border-slate-100 px-1 sm:px-2 py-2 text-center break-words ${t.done ? 'line-through text-slate-400' : 'text-slate-700'}">${escapeHtml(t.detail)}</td>
-            <td class="border-r border-slate-100 px-1 sm:px-2 py-2 text-center text-[10px] sm:text-[11px] font-semibold text-tealText break-words">${escapeHtml(t.timeRange || '-')}</td>
-            <td class="border-r border-slate-100 px-1 sm:px-2 py-2 text-center">
-              <button type="button" data-toggle="${t.id}" class="inline-flex h-6 w-6 items-center justify-center rounded-full border text-xs font-extrabold transition ${t.done ? 'border-tealText bg-tealBg text-tealText' : 'border-slate-300 bg-white text-slate-300 hover:border-tealText'}">${t.done ? '○' : ''}</button>
-            </td>
-            <td class="px-1 sm:px-2 py-2 text-center">
-              <button type="button" data-del="${t.id}" class="text-slate-300 hover:text-rose-500 font-bold">✕</button>
-            </td>
-          `;
-          tr.querySelector('[data-toggle]').addEventListener('click', () => {
-            t.done = !t.done;
-            if (t.timeRange && t.timeRange.includes('~')) {
-              paintOrClearStudyRange(dateStr, t.timeRange, t.subject, t.done);
-            }
-            saveState();
-            renderStudy();
-          });
-          tr.querySelector('[data-del]').addEventListener('click', () => {
-            if (t.done && t.timeRange && t.timeRange.includes('~')) {
-              paintOrClearStudyRange(dateStr, t.timeRange, t.subject, false);
-            }
-            state.studyTasks[dateStr] = tasks.filter((x) => x.id !== t.id);
-            saveState();
-            renderStudy();
-          });
+          tr.innerHTML = `<td class="border-r border-slate-100 px-1 sm:px-2 py-2 text-center font-bold text-navy break-words">${escapeHtml(t.subject)}</td><td class="border-r border-slate-100 px-1 sm:px-2 py-2 text-center break-words ${t.done ? 'line-through text-slate-400' : 'text-slate-700'}">${escapeHtml(t.detail)}</td><td class="border-r border-slate-100 px-1 sm:px-2 py-2 text-center text-[10px] sm:text-[11px] font-semibold text-tealText break-words">${escapeHtml(t.timeRange || '-')}</td><td class="border-r border-slate-100 px-1 sm:px-2 py-2 text-center"><button type="button" data-toggle="${t.id}" class="inline-flex h-6 w-6 items-center justify-center rounded-full border text-xs font-extrabold transition ${t.done ? 'border-tealText bg-tealBg text-tealText' : 'border-slate-300 bg-white text-slate-300 hover:border-tealText'}">${t.done ? '○' : ''}</button></td><td class="px-1 sm:px-2 py-2 text-center"><button type="button" data-del="${t.id}" class="text-slate-300 hover:text-rose-500 font-bold">✕</button></td>`;
+          tr.querySelector('[data-toggle]').addEventListener('click', () => { t.done = !t.done; if (t.timeRange && t.timeRange.includes('~')) paintOrClearStudyRange(dateStr, t.timeRange, t.subject, t.done); saveState(true); renderStudy(); });
+          tr.querySelector('[data-del]').addEventListener('click', () => { if (t.done && t.timeRange && t.timeRange.includes('~')) paintOrClearStudyRange(dateStr, t.timeRange, t.subject, false); state.studyTasks[dateStr] = tasks.filter((x) => x.id !== t.id); saveState(true); renderStudy(); });
           tbody.appendChild(tr);
         });
-
-        if (!tasks.length) {
-          tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-xs text-slate-400">등록된 공부 세부내용이 없습니다.</td></tr>`;
-        }
+        if (!tasks.length) tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-xs text-slate-400">등록된 공부 세부내용이 없습니다.</td></tr>`;
         document.getElementById('study-task-count').textContent = `${doneCnt} / ${tasks.length} 완료`;
         document.getElementById('study-daily-memo').value = state.studyDailyMemo[dateStr] || '';
 
-        // 06:00 ~ 21:00 5분 단위 타임테이블
-        const gridData = getStudyGridForDate(dateStr);
-        const gridBody = document.getElementById('study-time-grid-body');
-        gridBody.innerHTML = '';
-
+        const gridData = getStudyGridForDate(dateStr), gridBody = document.getElementById('study-time-grid-body'); gridBody.innerHTML = '';
         function paintCell(td, key) {
-          const brush = state.studyActiveBrush;
-          const bObj = STUDY_BRUSHES.find((b) => b.id === brush);
-          if (brush === 'erase') {
-            delete gridData[key];
-            td.style.backgroundColor = '#ffffff';
-          } else {
-            gridData[key] = brush;
-            td.style.backgroundColor = bObj ? bObj.color : '#c9daf8';
-          }
-          saveState();
+          const brush = state.studyActiveBrush, bObj = STUDY_BRUSHES.find((b) => b.id === brush);
+          if (brush === 'erase') { delete gridData[key]; td.style.backgroundColor = '#ffffff'; }
+          else { gridData[key] = brush; td.style.backgroundColor = bObj ? bObj.color : '#c9daf8'; }
+          saveState(true);
           const m = calcActualStudyMinutes(dateStr);
           document.getElementById('study-actual-time').textContent = `${Math.floor(m / 60)}시간 ${pad2(m % 60)}분`;
         }
-
         for (let h = 6; h <= 21; h++) {
-          const tr = document.createElement('tr');
-          const isMealHour = h === 13 || h === 18;
+          const tr = document.createElement('tr'), isMealHour = h === 13 || h === 18;
           tr.innerHTML = `<td class="border border-slate-400 bg-slate-50 font-extrabold text-slate-700 py-1">${h}</td>`;
           for (let m = 0; m < 60; m += 5) {
-            const k = `${h}_${m}`;
-            const saved = gridData[k];
-            const bObj = saved ? STUDY_BRUSHES.find((b) => b.id === saved) : null;
-            const isTen = (m + 5) % 10 === 0;
-            const td = document.createElement('td');
-            td.className = `time-cell-5 cursor-crosshair ${isTen ? 'border-10' : 'border-5'}`;
-            if (bObj && bObj.id !== 'erase') td.style.backgroundColor = bObj.color;
-            else if (isMealHour) td.style.backgroundColor = '#f1f5f9';
-
-            td.addEventListener('pointerdown', (e) => {
-              e.preventDefault();
-              isPaintingTimeGrid = true;
-              paintCell(td, k);
-            });
-            td.addEventListener('pointerenter', () => {
-              if (isPaintingTimeGrid) paintCell(td, k);
-            });
+            const k = `${h}_${m}`, saved = gridData[k], bObj = saved ? STUDY_BRUSHES.find((b) => b.id === saved) : null, isTen = (m + 5) % 10 === 0;
+            const td = document.createElement('td'); td.className = `time-cell-5 cursor-crosshair ${isTen ? 'border-10' : 'border-5'}`;
+            if (bObj && bObj.id !== 'erase') td.style.backgroundColor = bObj.color; else if (isMealHour) td.style.backgroundColor = '#f1f5f9';
+            td.addEventListener('pointerdown', (e) => { e.preventDefault(); isPaintingTimeGrid = true; paintCell(td, k); });
+            td.addEventListener('pointerenter', () => { if (isPaintingTimeGrid) paintCell(td, k); });
             tr.appendChild(td);
           }
           gridBody.appendChild(tr);
         }
       }
-
       window.addEventListener('pointerup', () => { isPaintingTimeGrid = false; });
 
-      // 4. 운동 & 식단 렌더링
+      // 4. 운동 & 식단
       function renderWorkoutDiet() {
-        const dateStr = state.selectedDate;
-        const mode = state.schedule[dateStr] || 'M1';
-        const dow = getDayOfWeek(dateStr);
-
+        const dateStr = state.selectedDate, mode = state.schedule[dateStr] || 'M1', dow = getDayOfWeek(dateStr);
         document.getElementById('wd-date-input').value = dateStr;
-        document.getElementById('wd-prev-day').disabled = dateStr <= MIN_DATE;
-        document.getElementById('wd-next-day').disabled = dateStr >= MAX_DATE;
-
-        const badge = document.getElementById('wd-mode-badge');
-        badge.textContent = `${DAY_NAMES_KO[dow]} · ${getModeDisplayLabel(mode)}`;
-        badge.className = `rounded-full px-3 py-1 text-xs font-extrabold ${getModeBadgeClass(mode)}`;
-
+        document.getElementById('wd-prev-day').disabled = dateStr <= MIN_DATE; document.getElementById('wd-next-day').disabled = dateStr >= MAX_DATE;
+        const badge = document.getElementById('wd-mode-badge'); badge.textContent = `${DAY_NAMES_KO[dow]} · ${getModeDisplayLabel(mode)}`; badge.className = `rounded-full px-3 py-1 text-xs font-extrabold ${getModeBadgeClass(mode)}`;
         const q = MOTIVATION_QUOTES[state.quoteIndex % MOTIVATION_QUOTES.length];
-        document.getElementById('motivation-quote-text').textContent = `“${q.text}”`;
-        document.getElementById('motivation-quote-author').textContent = `— ${q.author}`;
-
-        const routine = state.workoutRoutines[dow];
-        const checked = state.workoutChecks[dateStr] || [];
-        const wCard = document.getElementById('workout-single-card');
-
-        const itemsHtml = routine.items.map((item, idx) => {
-          const eKey = `${dow}_${idx}`;
-          if (editingWorkoutKey === eKey) {
-            return `
-              <div class="flex items-center gap-1.5 rounded-xl bg-slate-50 p-2 border border-navy/30">
-                <input type="text" id="edit-wo-input" value="${escapeHtml(item)}" class="flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
-                <button type="button" data-wo-save="${eKey}" class="rounded-lg bg-navy px-3 py-1.5 text-xs font-bold text-white">저장</button>
-                <button type="button" data-wo-cancel class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-500">취소</button>
-              </div>`;
-          }
-          const done = checked.includes(idx);
-          return `
-            <div class="flex items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-sm font-semibold ${done ? 'bg-indigo-50/70 text-slate-400' : 'bg-slate-50 text-slate-700'}">
-              <label class="flex flex-1 cursor-pointer items-center gap-3 min-w-0">
-                <input type="checkbox" data-widx="${idx}" ${done ? 'checked' : ''} class="h-4 w-4 rounded accent-indigo-600" />
-                <span class="truncate ${done ? 'line-through text-slate-400' : ''}">${escapeHtml(item)}</span>
-              </label>
-              <div class="flex items-center gap-1 shrink-0">
-                <button type="button" data-wo-edit="${eKey}" class="rounded px-2 py-1 text-[11px] font-semibold text-slate-400 hover:bg-white hover:text-navy">수정</button>
-                <button type="button" data-wo-del="${idx}" class="rounded px-2 py-1 text-[11px] font-semibold text-slate-400 hover:bg-white hover:text-rose-600">삭제</button>
-              </div>
-            </div>`;
-        }).join('');
-
-        wCard.innerHTML = `
-          <div class="rounded-3xl bg-white p-5 shadow-sm border border-navy/20 space-y-4">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5">
-                <span class="rounded-full px-3 py-1 text-xs font-extrabold ${routine.badgeCls}">${routine.day}</span>
-                <h4 class="text-lg font-extrabold text-slate-800">${escapeHtml(routine.title)}</h4>
-              </div>
-              <span class="rounded-full bg-navy px-3 py-1 text-xs font-bold text-white">${checked.length} / ${routine.items.length} 완료</span>
-            </div>
-            <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
-              <div class="h-full rounded-full bg-indigo-500 transition-all" style="width:${routine.items.length ? Math.round((checked.length / routine.items.length) * 100) : 0}%"></div>
-            </div>
-            <div class="space-y-2">${itemsHtml}</div>
-            <div class="flex gap-2 pt-3 border-t border-slate-100">
-              <input type="text" id="wo-add-input" placeholder="${routine.day} 운동 추가..." class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs" />
-              <button type="button" id="wo-add-btn" class="shrink-0 whitespace-nowrap rounded-xl bg-navy px-4 py-2 text-xs font-bold text-white hover:bg-slate-800">+ 추가</button>
-            </div>
-          </div>
-        `;
-
+        document.getElementById('motivation-quote-text').textContent = `“${q.text}”`; document.getElementById('motivation-quote-author').textContent = `— ${q.author}`;
+        const routine = state.workoutRoutines[dow], checked = state.workoutChecks[dateStr] || [], wCard = document.getElementById('workout-single-card');
+        wCard.innerHTML = `<div class="rounded-3xl bg-white p-5 shadow-sm border border-navy/20 space-y-4"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2.5"><span class="rounded-full px-3 py-1 text-xs font-extrabold ${routine.badgeCls}">${routine.day}</span><h4 class="text-lg font-extrabold text-slate-800">${escapeHtml(routine.title)}</h4></div><span class="rounded-full bg-navy px-3 py-1 text-xs font-bold text-white">${checked.length} / ${routine.items.length} 완료</span></div><div class="h-2 w-full overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-indigo-500 transition-all" style="width:${routine.items.length ? Math.round((checked.length / routine.items.length) * 100) : 0}%"></div></div><div class="space-y-2">${routine.items.map((item, idx) => { const done = checked.includes(idx); return `<label class="flex cursor-pointer items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold ${done ? 'bg-indigo-50/70 text-slate-400' : 'bg-slate-50 text-slate-700'}"><input type="checkbox" data-widx="${idx}" ${done ? 'checked' : ''} class="h-4 w-4 rounded accent-indigo-600" /><span class="truncate ${done ? 'line-through text-slate-400' : ''}">${escapeHtml(item)}</span></label>`; }).join('')}</div></div>`;
         wCard.querySelectorAll('[data-widx]').forEach((cb) => cb.addEventListener('change', () => {
-          const idx = Number(cb.dataset.widx);
-          const arr = [...(state.workoutChecks[dateStr] || [])];
-          const pos = arr.indexOf(idx);
-          if (pos > -1) arr.splice(pos, 1);
-          else arr.push(idx);
-          state.workoutChecks[dateStr] = arr;
-          saveState();
-          renderWorkoutDiet();
+          const idx = Number(cb.dataset.widx), arr = [...(state.workoutChecks[dateStr] || [])], pos = arr.indexOf(idx);
+          if (pos > -1) arr.splice(pos, 1); else arr.push(idx);
+          state.workoutChecks[dateStr] = arr; saveState(true); renderWorkoutDiet();
         }));
-        wCard.querySelectorAll('[data-wo-edit]').forEach((b) => b.addEventListener('click', () => {
-          editingWorkoutKey = b.dataset.woEdit;
-          renderWorkoutDiet();
-        }));
-        wCard.querySelectorAll('[data-wo-cancel]').forEach((b) => b.addEventListener('click', () => {
-          editingWorkoutKey = null;
-          renderWorkoutDiet();
-        }));
-        wCard.querySelectorAll('[data-wo-save]').forEach((b) => b.addEventListener('click', () => {
-          const iIdx = Number(b.dataset.woSave.split('_')[1]);
-          const val = wCard.querySelector('#edit-wo-input').value.trim();
-          if (!val) return showToast('운동 이름을 입력해주세요.');
-          routine.items[iIdx] = val;
-          editingWorkoutKey = null;
-          saveState();
-          renderWorkoutDiet();
-        }));
-        wCard.querySelectorAll('[data-wo-del]').forEach((b) => b.addEventListener('click', () => {
-          routine.items.splice(Number(b.dataset.woDel), 1);
-          saveState();
-          renderWorkoutDiet();
-        }));
-        const addWo = () => {
-          const inp = wCard.querySelector('#wo-add-input');
-          const val = inp.value.trim();
-          if (!val) return showToast('추가할 운동을 입력해주세요.');
-          routine.items.push(val);
-          saveState();
-          renderWorkoutDiet();
-        };
-        wCard.querySelector('#wo-add-btn').addEventListener('click', addWo);
-        wCard.querySelector('#wo-add-input').addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') addWo();
-        });
 
-        // 식단표
-        const mChecks = getMealChecksForDate(dateStr);
-        const mealList = document.getElementById('diet-meals-list');
-        mealList.innerHTML = '';
-
+        const mChecks = getMealChecksForDate(dateStr), mealList = document.getElementById('diet-meals-list'); mealList.innerHTML = '';
         state.meals.forEach((meal, idx) => {
-          const isChecked = !!mChecks[meal.id];
-          const rowBg = idx % 2 === 0 ? 'bg-[#ebf4ea]' : 'bg-[#fcf3e3]';
-          const card = document.createElement('div');
-
-          if (editingMealId === meal.id) {
-            card.className = 'bg-white p-4 space-y-2 border-l-4 border-navy';
-            card.innerHTML = `
-              <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <input id="edit-meal-title" type="text" value="${escapeHtml(meal.title)}" class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-bold" />
-                <input id="edit-meal-items" type="text" value="${escapeHtml(meal.items.join(', '))}" class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs" />
-              </div>
-              <div class="grid grid-cols-4 gap-1.5">
-                <input id="edit-meal-kcal" type="number" value="${meal.kcal}" class="rounded-xl border border-slate-300 px-2 py-1 text-xs text-center" />
-                <input id="edit-meal-carb" type="number" step="0.1" value="${meal.carb}" class="rounded-xl border border-slate-300 px-2 py-1 text-xs text-center" />
-                <input id="edit-meal-prot" type="number" step="0.1" value="${meal.prot}" class="rounded-xl border border-slate-300 px-2 py-1 text-xs text-center" />
-                <input id="edit-meal-fat" type="number" step="0.1" value="${meal.fat}" class="rounded-xl border border-slate-300 px-2 py-1 text-xs text-center" />
-              </div>
-              <div class="flex justify-end gap-1.5">
-                <button type="button" id="edit-meal-save" class="rounded-xl bg-navy px-3 py-1 text-xs font-bold text-white">저장</button>
-                <button type="button" id="edit-meal-cancel" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold">취소</button>
-              </div>
-            `;
-            card.querySelector('#edit-meal-save').addEventListener('click', () => {
-              const title = card.querySelector('#edit-meal-title').value.trim();
-              const items = card.querySelector('#edit-meal-items').value.split(',').map((s) => autoEmojiFood(s)).filter(Boolean);
-              if (!title || !items.length) return showToast('끼니와 메뉴를 입력해주세요.');
-              meal.title = title;
-              meal.short = title.split('(')[0].trim();
-              meal.items = items;
-              meal.kcal = Number(card.querySelector('#edit-meal-kcal').value) || 0;
-              meal.carb = Number(card.querySelector('#edit-meal-carb').value) || 0;
-              meal.prot = Number(card.querySelector('#edit-meal-prot').value) || 0;
-              meal.fat = Number(card.querySelector('#edit-meal-fat').value) || 0;
-              editingMealId = null;
-              saveState();
-              renderWorkoutDiet();
-            });
-            card.querySelector('#edit-meal-cancel').addEventListener('click', () => {
-              editingMealId = null;
-              renderWorkoutDiet();
-            });
-            mealList.appendChild(card);
-            return;
-          }
-
+          const isChecked = !!mChecks[meal.id], rowBg = idx % 2 === 0 ? 'bg-[#ebf4ea]' : 'bg-[#fcf3e3]', card = document.createElement('div');
           card.className = `${rowBg} ${isChecked ? 'ring-inset ring-2 ring-emerald-500/60' : ''}`;
-          card.innerHTML = `
-            <div class="flex flex-col sm:flex-row">
-              <label class="flex shrink-0 cursor-pointer items-center justify-center gap-2 border-b border-slate-300/70 px-4 py-3 sm:w-40 sm:border-b-0 sm:border-r">
-                <input type="checkbox" ${isChecked ? 'checked' : ''} class="h-4 w-4 rounded accent-emerald-600" />
-                <span class="text-xs font-extrabold text-slate-800 text-center">${escapeHtml(meal.title)}</span>
-              </label>
-              <div class="flex flex-1 flex-col justify-between gap-1.5 bg-white/60 p-3.5">
-                <div class="flex items-start justify-between gap-2">
-                  <ul class="space-y-0.5 text-xs font-semibold text-slate-800">${meal.items.map((it) => `<li>${escapeHtml(autoEmojiFood(it))}</li>`).join('')}</ul>
-                  <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" data-meal-edit="${meal.id}" class="rounded px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 hover:bg-white hover:text-navy">수정</button>
-                    <button type="button" data-meal-del="${meal.id}" class="rounded px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 hover:bg-white hover:text-rose-600">삭제</button>
-                  </div>
-                </div>
-                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 rounded-lg px-2.5 py-1 text-[11px] font-bold text-slate-700 ${rowBg}">
-                  <span class="text-navy">약 ${meal.kcal} kcal</span><span>|</span>
-                  <span>탄 ${meal.carb}g</span><span>|</span>
-                  <span>단 ${meal.prot}g</span><span>|</span>
-                  <span>지 ${meal.fat}g</span>
-                </div>
-              </div>
-            </div>
-          `;
-          card.querySelector('input[type="checkbox"]').addEventListener('change', () => {
-            mChecks[meal.id] = !isChecked;
-            saveState();
-            renderWorkoutDiet();
-          });
-          card.querySelector('[data-meal-edit]').addEventListener('click', () => {
-            editingMealId = meal.id;
-            renderWorkoutDiet();
-          });
-          card.querySelector('[data-meal-del]').addEventListener('click', () => {
-            state.meals = state.meals.filter((m) => m.id !== meal.id);
-            saveState();
-            renderWorkoutDiet();
-          });
+          card.innerHTML = `<div class="flex flex-col sm:flex-row"><label class="flex shrink-0 cursor-pointer items-center justify-center gap-2 border-b border-slate-300/70 px-4 py-3 sm:w-40 sm:border-b-0 sm:border-r"><input type="checkbox" ${isChecked ? 'checked' : ''} class="h-4 w-4 rounded accent-emerald-600" /><span class="text-xs font-extrabold text-slate-800 text-center">${escapeHtml(meal.title)}</span></label><div class="flex flex-1 flex-col justify-between gap-1.5 bg-white/60 p-3.5"><ul class="space-y-0.5 text-xs font-semibold text-slate-800">${meal.items.map((it) => `<li>${escapeHtml(autoEmojiFood(it))}</li>`).join('')}</ul><div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 rounded-lg px-2.5 py-1 text-[11px] font-bold text-slate-700 ${rowBg}"><span class="text-navy">약 ${meal.kcal} kcal</span><span>|</span><span>탄 ${meal.carb}g</span><span>|</span><span>단 ${meal.prot}g</span><span>|</span><span>지 ${meal.fat}g</span></div></div></div>`;
+          card.querySelector('input[type="checkbox"]').addEventListener('change', () => { mChecks[meal.id] = !isChecked; saveState(true); renderWorkoutDiet(); });
           mealList.appendChild(card);
         });
-
         const t = getDietTotalsForDate(dateStr);
-        document.getElementById('diet-kcal-val').textContent = `${Math.round(t.kcal)}`;
-        document.getElementById('diet-kcal-bar').style.width = `${Math.min(100, (t.kcal / 1800) * 100)}%`;
-        document.getElementById('diet-carb-val').textContent = `${t.carb.toFixed(0)}g`;
-        document.getElementById('diet-carb-bar').style.width = `${Math.min(100, (t.carb / 197) * 100)}%`;
-        document.getElementById('diet-prot-val').textContent = `${t.prot.toFixed(0)}g`;
-        document.getElementById('diet-prot-bar').style.width = `${Math.min(100, (t.prot / 130) * 100)}%`;
-        document.getElementById('diet-fat-val').textContent = `${t.fat.toFixed(0)}g`;
-        document.getElementById('diet-fat-bar').style.width = `${Math.min(100, (t.fat / 50) * 100)}%`;
+        document.getElementById('diet-kcal-val').textContent = `${Math.round(t.kcal)}`; document.getElementById('diet-kcal-bar').style.width = `${Math.min(100, (t.kcal / 1800) * 100)}%`;
+        document.getElementById('diet-carb-val').textContent = `${t.carb.toFixed(0)}g`; document.getElementById('diet-carb-bar').style.width = `${Math.min(100, (t.carb / 197) * 100)}%`;
+        document.getElementById('diet-prot-val').textContent = `${t.prot.toFixed(0)}g`; document.getElementById('diet-prot-bar').style.width = `${Math.min(100, (t.prot / 130) * 100)}%`;
+        document.getElementById('diet-fat-val').textContent = `${t.fat.toFixed(0)}g`; document.getElementById('diet-fat-bar').style.width = `${Math.min(100, (t.fat / 50) * 100)}%`;
       }
 
-      // 5. 해빗 트래커 & 메모장 렌더링
+      // 5. 해빗
       function renderHabits() {
-        const idx = MONTHS_META.findIndex((m) => m.key === state.habitMonthKey);
-        const meta = MONTHS_META[idx > -1 ? idx : 0];
-        const maxDays = meta.days;
-
-        document.getElementById('habit-month-heading').textContent = meta.key.replace('-', '/');
-        document.getElementById('habit-month-select').value = meta.key;
-        document.getElementById('habit-prev-month').disabled = idx <= 0;
-        document.getElementById('habit-next-month').disabled = idx >= MONTHS_META.length - 1;
-        document.getElementById('habit-max-days-note').textContent = `최대 목표 일수: ${maxDays}일`;
-        document.getElementById('habit-trend-subtitle').textContent = `1일 ~ ${maxDays}일 완료 추이`;
-        document.getElementById('habit-memo-month-label').textContent = meta.key.replace('-', '/');
-        document.getElementById('habit-month-memo').value = state.habitMonthMemos[meta.key] || '';
-
-        const goalInp = document.getElementById('new-habit-goal');
-        goalInp.max = String(maxDays);
-        if (goalInp.value === '' || Number(goalInp.value) > maxDays) {
-          goalInp.value = '0';
-        }
-
-        const monthHabits = getHabitsForMonth(meta.key);
-        const stats = calcHabitMonthStats(meta.key);
-        document.getElementById('habit-donut-container').innerHTML = buildDonutSVG(stats.pct);
-        document.getElementById('habit-trend-container').innerHTML = buildAreaChartSVG(stats.dailyCounts, Math.max(1, monthHabits.length));
-
+        const idx = MONTHS_META.findIndex((m) => m.key === state.habitMonthKey), meta = MONTHS_META[idx > -1 ? idx : 0], maxDays = meta.days;
+        document.getElementById('habit-month-heading').textContent = meta.key.replace('-', '/'); document.getElementById('habit-month-select').value = meta.key;
+        document.getElementById('habit-prev-month').disabled = idx <= 0; document.getElementById('habit-next-month').disabled = idx >= MONTHS_META.length - 1;
+        document.getElementById('habit-max-days-note').textContent = `최대 목표 일수: ${maxDays}일`; document.getElementById('habit-trend-subtitle').textContent = `1일 ~ ${maxDays}일 완료 추이`;
+        document.getElementById('habit-memo-month-label').textContent = meta.key.replace('-', '/'); document.getElementById('habit-month-memo').value = state.habitMonthMemos[meta.key] || '';
+        const monthHabits = getHabitsForMonth(meta.key), stats = calcHabitMonthStats(meta.key);
+        document.getElementById('habit-donut-container').innerHTML = buildDonutSVG(stats.pct); document.getElementById('habit-trend-container').innerHTML = buildAreaChartSVG(stats.dailyCounts, Math.max(1, monthHabits.length));
         const letters = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-        const weeks = [
-          { label: 'WEEK 1', cls: 'bg-pink-100', start: 1, end: 7 },
-          { label: 'WEEK 2', cls: 'bg-blue-100', start: 8, end: 14 },
-          { label: 'WEEK 3', cls: 'bg-emerald-100', start: 15, end: 21 },
-          { label: 'WEEK 4', cls: 'bg-purpleBg', start: 22, end: 28 },
-        ];
+        const weeks = [{ label: 'WEEK 1', cls: 'bg-pink-100', start: 1, end: 7 }, { label: 'WEEK 2', cls: 'bg-blue-100', start: 8, end: 14 }, { label: 'WEEK 3', cls: 'bg-emerald-100', start: 15, end: 21 }, { label: 'WEEK 4', cls: 'bg-purpleBg', start: 22, end: 28 }];
         if (maxDays > 28) weeks.push({ label: 'WEEK 5', cls: 'bg-tealBg', start: 29, end: maxDays });
-
         let r1 = `<th rowspan="2" class="habit-sticky-col min-w-[140px] sm:min-w-[165px] border-b border-r border-slate-200 bg-purpleBg px-2.5 sm:px-3 py-2 text-left text-[11px] font-extrabold text-slate-800">DAILY HABITS</th>`;
-        weeks.forEach((w) => {
-          r1 += `<th colspan="${w.end - w.start + 1}" class="${w.cls} border-b border-r border-slate-200/70 py-1.5 text-center text-[11px] font-extrabold text-slate-700">${w.label}</th>`;
-        });
+        weeks.forEach((w) => { r1 += `<th colspan="${w.end - w.start + 1}" class="${w.cls} border-b border-r border-slate-200/70 py-1.5 text-center text-[11px] font-extrabold text-slate-700">${w.label}</th>`; });
         r1 += `<th colspan="3" class="min-w-[160px] border-b border-slate-200 bg-purpleBg px-2 py-1.5 text-center text-[11px] font-extrabold text-slate-800">REPORT</th>`;
-
         let r2 = '';
         for (let d = 1; d <= maxDays; d++) {
-          const l = letters[(meta.startDay + d - 1) % 7];
-          const active = toDateKey(meta.year, meta.month, d) >= MIN_DATE && toDateKey(meta.year, meta.month, d) <= MAX_DATE;
+          const l = letters[(meta.startDay + d - 1) % 7], active = toDateKey(meta.year, meta.month, d) >= MIN_DATE && toDateKey(meta.year, meta.month, d) <= MAX_DATE;
           r2 += `<th class="min-w-[24px] border-b border-r border-slate-100 px-0.5 py-1 text-center font-bold ${active ? 'bg-slate-50 text-slate-600' : 'bg-slate-100/70 text-slate-300'}"><div class="text-[9px]">${l}</div><div>${d}</div></th>`;
         }
-        r2 += `<th class="border-b border-r border-slate-100 bg-slate-50 px-1.5 py-1 text-[10px] font-bold">목표</th>
-               <th class="border-b border-r border-slate-100 bg-slate-50 px-1.5 py-1 text-[10px] font-bold">달성</th>
-               <th class="min-w-[70px] border-b border-slate-100 bg-slate-50 px-2 py-1 text-[10px] font-bold">달성률</th>`;
+        r2 += `<th class="border-b border-r border-slate-100 bg-slate-50 px-1.5 py-1 text-[10px] font-bold">목표</th><th class="border-b border-r border-slate-100 bg-slate-50 px-1.5 py-1 text-[10px] font-bold">달성</th><th class="min-w-[70px] border-b border-slate-100 bg-slate-50 px-2 py-1 text-[10px] font-bold">달성률</th>`;
         document.getElementById('habit-table-head').innerHTML = `<tr>${r1}</tr><tr>${r2}</tr>`;
-
-        const tbody = document.getElementById('habit-table-body');
-        tbody.innerHTML = '';
-
-        if (!monthHabits.length) {
-          tbody.innerHTML = `<tr><td colspan="${maxDays + 4}" class="py-10 text-center text-xs font-semibold text-slate-400">이 달에 등록된 해빗이 없습니다. 위 입력창에서 새 습관을 추가해보세요!</td></tr>`;
-          return;
-        }
-
+        const tbody = document.getElementById('habit-table-body'); tbody.innerHTML = '';
+        if (!monthHabits.length) { tbody.innerHTML = `<tr><td colspan="${maxDays + 4}" class="py-10 text-center text-xs font-semibold text-slate-400">이 달에 등록된 해빗이 없습니다.</td></tr>`; return; }
         monthHabits.forEach((h, idx) => {
-          const effGoal = clampGoalToMonth(h.goal, maxDays);
-          let doneCount = 0;
-          let cells = '';
+          const effGoal = clampGoalToMonth(h.goal, maxDays); let doneCount = 0, cells = '';
           for (let d = 1; d <= maxDays; d++) {
-            const dKey = toDateKey(meta.year, meta.month, d);
-            const cKey = `${dKey}_${h.id}`;
-            const checked = !!state.habitChecks[cKey];
+            const dKey = toDateKey(meta.year, meta.month, d), cKey = `${dKey}_${h.id}`, checked = !!state.habitChecks[cKey];
             if (checked) doneCount++;
-            const accent = d <= 7 ? 'accent-pink-400' : d <= 14 ? 'accent-blue-400' : d <= 21 ? 'accent-emerald-500' : d <= 28 ? 'accent-purple-400' : 'accent-teal-600';
-            cells += `<td class="border-r border-slate-100 p-0.5 text-center ${dKey < MIN_DATE || dKey > MAX_DATE ? 'bg-slate-50/70' : ''}"><input type="checkbox" data-ckey="${cKey}" ${checked ? 'checked' : ''} class="h-3.5 w-3.5 cursor-pointer rounded ${accent}" /></td>`;
+            cells += `<td class="border-r border-slate-100 p-0.5 text-center"><input type="checkbox" data-ckey="${cKey}" ${checked ? 'checked' : ''} class="h-3.5 w-3.5 cursor-pointer rounded accent-teal-700" /></td>`;
           }
-          const pct = effGoal > 0 ? Math.min(100, Math.round((doneCount / effGoal) * 100)) : 0;
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td class="habit-sticky-col min-w-[140px] sm:min-w-[165px] border-r border-slate-200 bg-white px-2.5 py-2 font-semibold text-slate-700">
-              <div class="flex items-center justify-between gap-1">
-                <span class="truncate"><span class="mr-1 text-slate-400">${idx + 1}</span>${escapeHtml(h.name)}</span>
-                <button type="button" data-del="${h.id}" class="shrink-0 text-[11px] text-slate-300 hover:text-rose-500">✕</button>
-              </div>
-            </td>
-            ${cells}
-            <td class="border-r border-slate-100 px-1 text-center">
-              <input type="number" min="1" max="${maxDays}" value="${effGoal}" data-goal-id="${h.id}" class="w-10 rounded border border-slate-200 bg-slate-50 px-1 py-0.5 text-center text-[11px] font-bold" />
-            </td>
-            <td class="border-r border-slate-100 px-1.5 text-center font-bold">${doneCount}/${effGoal}</td>
-            <td class="px-2">
-              <div class="flex items-center gap-1">
-                <span class="w-7 text-right text-[10px] font-bold">${pct}%</span>
-                <div class="h-2 flex-1 overflow-hidden rounded-full bg-slate-100"><div class="h-full bg-tealText" style="width:${pct}%"></div></div>
-              </div>
-            </td>
-          `;
-          tr.querySelectorAll('input[type="checkbox"]').forEach((cb) => cb.addEventListener('change', (e) => {
-            if (e.target.checked) state.habitChecks[cb.dataset.ckey] = true;
-            else delete state.habitChecks[cb.dataset.ckey];
-            saveState();
-            renderHabits();
-          }));
-          const gInp = tr.querySelector('[data-goal-id]');
-          gInp.addEventListener('change', () => {
-            h.goal = clampGoalToMonth(gInp.value, maxDays);
-            saveState();
-            renderHabits();
-          });
-          tr.querySelector('[data-del]').addEventListener('click', () => {
-            state.monthlyHabits[meta.key] = monthHabits.filter((x) => x.id !== h.id);
-            saveState();
-            renderHabits();
-          });
+          const pct = effGoal > 0 ? Math.min(100, Math.round((doneCount / effGoal) * 100)) : 0, tr = document.createElement('tr');
+          tr.innerHTML = `<td class="habit-sticky-col min-w-[140px] sm:min-w-[165px] border-r border-slate-200 bg-white px-2.5 py-2 font-semibold text-slate-700"><div class="flex items-center justify-between gap-1"><span class="truncate"><span class="mr-1 text-slate-400">${idx + 1}</span>${escapeHtml(h.name)}</span><button type="button" data-del="${h.id}" class="shrink-0 text-[11px] text-slate-300 hover:text-rose-500">✕</button></div></td>${cells}<td class="border-r border-slate-100 px-1 text-center"><input type="number" min="1" max="${maxDays}" value="${effGoal}" data-goal-id="${h.id}" class="w-10 rounded border border-slate-200 bg-slate-50 px-1 py-0.5 text-center text-[11px] font-bold" /></td><td class="border-r border-slate-100 px-1.5 text-center font-bold">${doneCount}/${effGoal}</td><td class="px-2"><div class="flex items-center gap-1"><span class="w-7 text-right text-[10px] font-bold">${pct}%</span><div class="h-2 flex-1 overflow-hidden rounded-full bg-slate-100"><div class="h-full bg-tealText" style="width:${pct}%"></div></div></div></td>`;
+          tr.querySelectorAll('input[type="checkbox"]').forEach((cb) => cb.addEventListener('change', (e) => { if (e.target.checked) state.habitChecks[cb.dataset.ckey] = true; else delete state.habitChecks[cb.dataset.ckey]; saveState(true); renderHabits(); }));
+          tr.querySelector('[data-del]').addEventListener('click', () => { state.monthlyHabits[meta.key] = monthHabits.filter((x) => x.id !== h.id); saveState(true); renderHabits(); });
           tbody.appendChild(tr);
         });
       }
 
-      // 이벤트 바인딩
       document.querySelectorAll('.tab-btn, .mobile-tab-btn').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
       document.querySelectorAll('[data-goto]').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.goto)));
-
       ['dash', 'study', 'wd'].forEach((p) => {
         document.getElementById(`${p}-date-input`).addEventListener('change', (e) => setSelectedDate(e.target.value));
         document.getElementById(`${p}-prev-day`).addEventListener('click', () => setSelectedDate(shiftDateStr(state.selectedDate, -1)));
         document.getElementById(`${p}-next-day`).addEventListener('click', () => setSelectedDate(shiftDateStr(state.selectedDate, 1)));
       });
-
+      document.getElementById('btn-manual-sync').addEventListener('click', async () => {
+        if (typeof window.__pullSupabaseState === 'function') {
+          await window.__pullSupabaseState(true);
+          showToast('클라우드 동기화 완료');
+        }
+      });
       document.getElementById('btn-add-sched-item').addEventListener('click', () => {
-        const tInp = document.getElementById('new-sched-time');
-        const kInp = document.getElementById('new-sched-task');
-        const task = kInp.value.trim();
+        const tInp = document.getElementById('new-sched-time'), kInp = document.getElementById('new-sched-task'), task = kInp.value.trim();
         if (!task) return showToast('일정 내용을 입력해주세요.');
-        const time = normalizeTimeRange(tInp.value) || '00:00';
         ensureCustomSchedule(state.selectedDate);
-        state.customSchedules[state.selectedDate].push({ id: genId(), time, task });
+        state.customSchedules[state.selectedDate].push({ id: genId(), time: normalizeTimeRange(tInp.value) || '00:00', task });
         state.customSchedules[state.selectedDate] = sortScheduleItems(state.customSchedules[state.selectedDate]);
-        tInp.value = '';
-        kInp.value = '';
-        saveState();
-        renderDashboard();
+        tInp.value = ''; kInp.value = ''; saveState(true); renderDashboard();
       });
-
-      document.getElementById('btn-restore-default-schedule').addEventListener('click', () => {
-        delete state.customSchedules[state.selectedDate];
-        delete state.timelineChecks[state.selectedDate];
-        editingScheduleId = null;
-        saveState();
-        renderDashboard();
-      });
-
-      document.getElementById('cal-prev-btn').addEventListener('click', () => {
-        const i = MONTHS_META.findIndex((m) => m.key === state.calendarMonthKey);
-        if (i > 0) {
-          state.calendarMonthKey = MONTHS_META[i - 1].key;
-          saveState();
-          renderCalendar();
-        }
-      });
-      document.getElementById('cal-next-btn').addEventListener('click', () => {
-        const i = MONTHS_META.findIndex((m) => m.key === state.calendarMonthKey);
-        if (i < MONTHS_META.length - 1) {
-          state.calendarMonthKey = MONTHS_META[i + 1].key;
-          saveState();
-          renderCalendar();
-        }
-      });
+      document.getElementById('btn-restore-default-schedule').addEventListener('click', () => { delete state.customSchedules[state.selectedDate]; delete state.timelineChecks[state.selectedDate]; saveState(true); renderDashboard(); });
+      document.getElementById('cal-prev-btn').addEventListener('click', () => { const i = MONTHS_META.findIndex((m) => m.key === state.calendarMonthKey); if (i > 0) { state.calendarMonthKey = MONTHS_META[i - 1].key; saveState(false); renderCalendar(); } });
+      document.getElementById('cal-next-btn').addEventListener('click', () => { const i = MONTHS_META.findIndex((m) => m.key === state.calendarMonthKey); if (i < MONTHS_META.length - 1) { state.calendarMonthKey = MONTHS_META[i + 1].key; saveState(false); renderCalendar(); } });
       document.getElementById('cal-subj-modal-close').addEventListener('click', closeCalSubjectModal);
       document.getElementById('cal-subj-cancel').addEventListener('click', closeCalSubjectModal);
-      document.getElementById('cal-subj-clear').addEventListener('click', () => {
-        if (editingCalSubjDate) {
-          delete state.calendarSubjects[editingCalSubjDate];
-          saveState();
-          closeCalSubjectModal();
-          renderCalendar();
-        }
-      });
+      document.getElementById('cal-subj-clear').addEventListener('click', () => { if (editingCalSubjDate) { delete state.calendarSubjects[editingCalSubjDate]; saveState(true); closeCalSubjectModal(); renderCalendar(); } });
       document.getElementById('cal-subj-save').addEventListener('click', () => {
         if (!editingCalSubjDate) return;
         const raw = document.getElementById('cal-subj-input').value.trim();
         const val = raw ? raw.split(/[|\n]/).map((s) => formatCalendarSubjectText(s)).filter(Boolean).join(' | ') : '';
-        if (val) state.calendarSubjects[editingCalSubjDate] = val;
-        else delete state.calendarSubjects[editingCalSubjDate];
-        saveState();
-        closeCalSubjectModal();
-        renderCalendar();
+        if (val) state.calendarSubjects[editingCalSubjDate] = val; else delete state.calendarSubjects[editingCalSubjDate];
+        saveState(true); closeCalSubjectModal(); renderCalendar();
       });
-
-      ['1', '2', '3'].forEach((n, i) => {
-        document.getElementById(`study-goal-${n}`).addEventListener('input', (e) => {
-          state.studyGoals[i] = e.target.value;
-          saveState();
-        });
-      });
-      document.getElementById('study-daily-memo').addEventListener('input', (e) => {
-        state.studyDailyMemo[state.selectedDate] = e.target.value;
-        saveState();
-      });
-      document.getElementById('btn-clear-study-grid').addEventListener('click', () => {
-        state.studyTimeGrid[state.selectedDate] = {};
-        saveState();
-        renderStudy();
-      });
+      ['1', '2', '3'].forEach((n, i) => document.getElementById(`study-goal-${n}`).addEventListener('input', (e) => { state.studyGoals[i] = e.target.value; saveState(true); }));
+      document.getElementById('study-daily-memo').addEventListener('input', (e) => { state.studyDailyMemo[state.selectedDate] = e.target.value; saveState(true); });
+      document.getElementById('btn-clear-study-grid').addEventListener('click', () => { state.studyTimeGrid[state.selectedDate] = {}; saveState(true); renderStudy(); });
       document.getElementById('btn-add-study-task').addEventListener('click', () => {
-        const sInp = document.getElementById('new-study-subj');
-        const dInp = document.getElementById('new-study-detail');
-        const tInp = document.getElementById('new-study-time');
-        const subject = autoExpandSubjectName(sInp.value);
-        const detail = autoExpandStudyDetail(dInp.value);
-        const timeRange = normalizeTimeRange(tInp.value);
+        const subject = autoExpandSubjectName(document.getElementById('new-study-subj').value);
+        const detail = autoExpandStudyDetail(document.getElementById('new-study-detail').value);
+        const timeRange = normalizeTimeRange(document.getElementById('new-study-time').value);
         if (!subject || !detail) return showToast('과목과 세부내용을 입력해주세요.');
         getStudyTasksForDate(state.selectedDate).push({ id: genId(), subject, detail, timeRange, done: false });
-        sInp.value = '';
-        dInp.value = '';
-        tInp.value = '';
-        saveState();
-        renderStudy();
-        showToast('추가되었습니다. 완료(○) 체크 시 시간대가 색칠됩니다.');
+        document.getElementById('new-study-subj').value = ''; document.getElementById('new-study-detail').value = ''; document.getElementById('new-study-time').value = '';
+        saveState(true); renderStudy();
       });
-
-      document.getElementById('btn-next-quote').addEventListener('click', () => {
-        state.quoteIndex = (state.quoteIndex + 1) % MOTIVATION_QUOTES.length;
-        saveState();
-        renderWorkoutDiet();
-      });
-      document.getElementById('btn-restore-default-workouts').addEventListener('click', () => {
-        state.workoutRoutines = JSON.parse(JSON.stringify(DEFAULT_WORKOUT_ROUTINES));
-        editingWorkoutKey = null;
-        saveState();
-        renderWorkoutDiet();
-      });
-      document.getElementById('btn-restore-default-meals').addEventListener('click', () => {
-        state.meals = JSON.parse(JSON.stringify(DEFAULT_MEALS));
-        editingMealId = null;
-        saveState();
-        renderWorkoutDiet();
-      });
-      document.getElementById('btn-toggle-add-meal').addEventListener('click', () => {
-        document.getElementById('add-meal-panel').classList.toggle('hidden');
-      });
-      document.getElementById('btn-close-add-meal').addEventListener('click', () => {
-        document.getElementById('add-meal-panel').classList.add('hidden');
-      });
+      document.getElementById('btn-next-quote').addEventListener('click', () => { state.quoteIndex = (state.quoteIndex + 1) % MOTIVATION_QUOTES.length; saveState(false); renderWorkoutDiet(); });
+      document.getElementById('btn-restore-default-workouts').addEventListener('click', () => { state.workoutRoutines = JSON.parse(JSON.stringify(DEFAULT_WORKOUT_ROUTINES)); saveState(true); renderWorkoutDiet(); });
+      document.getElementById('btn-restore-default-meals').addEventListener('click', () => { state.meals = JSON.parse(JSON.stringify(DEFAULT_MEALS)); saveState(true); renderWorkoutDiet(); });
+      document.getElementById('btn-toggle-add-meal').addEventListener('click', () => document.getElementById('add-meal-panel').classList.toggle('hidden'));
+      document.getElementById('btn-close-add-meal').addEventListener('click', () => document.getElementById('add-meal-panel').classList.add('hidden'));
       document.getElementById('btn-add-meal').addEventListener('click', () => {
         const title = document.getElementById('new-meal-title').value.trim();
         const items = document.getElementById('new-meal-items').value.split(',').map((s) => autoEmojiFood(s)).filter(Boolean);
         if (!title || !items.length) return showToast('끼니와 메뉴를 입력해주세요.');
-        state.meals.push({
-          id: `meal_${Date.now()}`,
-          title,
-          short: title.split('(')[0].trim(),
-          items,
-          kcal: Number(document.getElementById('new-meal-kcal').value) || 0,
-          carb: Number(document.getElementById('new-meal-carb').value) || 0,
-          prot: Number(document.getElementById('new-meal-prot').value) || 0,
-          fat: Number(document.getElementById('new-meal-fat').value) || 0,
-        });
-        document.getElementById('new-meal-title').value = '';
-        document.getElementById('new-meal-items').value = '';
-        ['kcal', 'carb', 'prot', 'fat'].forEach((k) => { document.getElementById(`new-meal-${k}`).value = ''; });
-        document.getElementById('add-meal-panel').classList.add('hidden');
-        saveState();
-        renderWorkoutDiet();
+        state.meals.push({ id: `meal_${Date.now()}`, title, short: title.split('(')[0].trim(), items, kcal: Number(document.getElementById('new-meal-kcal').value) || 0, carb: Number(document.getElementById('new-meal-carb').value) || 0, prot: Number(document.getElementById('new-meal-prot').value) || 0, fat: Number(document.getElementById('new-meal-fat').value) || 0 });
+        document.getElementById('add-meal-panel').classList.add('hidden'); saveState(true); renderWorkoutDiet();
       });
-
-      document.getElementById('habit-prev-month').addEventListener('click', () => {
-        const i = MONTHS_META.findIndex((m) => m.key === state.habitMonthKey);
-        if (i > 0) {
-          state.habitMonthKey = MONTHS_META[i - 1].key;
-          saveState();
-          renderHabits();
-        }
-      });
-      document.getElementById('habit-next-month').addEventListener('click', () => {
-        const i = MONTHS_META.findIndex((m) => m.key === state.habitMonthKey);
-        if (i < MONTHS_META.length - 1) {
-          state.habitMonthKey = MONTHS_META[i + 1].key;
-          saveState();
-          renderHabits();
-        }
-      });
-      document.getElementById('habit-month-select').addEventListener('change', (e) => {
-        state.habitMonthKey = e.target.value;
-        saveState();
-        renderHabits();
-      });
-      document.getElementById('habit-month-memo').addEventListener('input', (e) => {
-        state.habitMonthMemos[state.habitMonthKey] = e.target.value;
-        saveState();
-      });
+      document.getElementById('habit-prev-month').addEventListener('click', () => { const i = MONTHS_META.findIndex((m) => m.key === state.habitMonthKey); if (i > 0) { state.habitMonthKey = MONTHS_META[i - 1].key; saveState(false); renderHabits(); } });
+      document.getElementById('habit-next-month').addEventListener('click', () => { const i = MONTHS_META.findIndex((m) => m.key === state.habitMonthKey); if (i < MONTHS_META.length - 1) { state.habitMonthKey = MONTHS_META[i + 1].key; saveState(false); renderHabits(); } });
+      document.getElementById('habit-month-select').addEventListener('change', (e) => { state.habitMonthKey = e.target.value; saveState(false); renderHabits(); });
+      document.getElementById('habit-month-memo').addEventListener('input', (e) => { state.habitMonthMemos[state.habitMonthKey] = e.target.value; saveState(true); });
       document.getElementById('btn-add-habit').addEventListener('click', () => {
-        const nInp = document.getElementById('new-habit-name');
-        const gInp = document.getElementById('new-habit-goal');
-        const name = nInp.value.trim();
+        const name = document.getElementById('new-habit-name').value.trim();
         if (!name) return showToast('습관 이름을 입력해주세요.');
         const meta = MONTHS_META.find((m) => m.key === state.habitMonthKey) || MONTHS_META[0];
         const monthHabits = getHabitsForMonth(meta.key);
-        const goal = clampGoalToMonth(gInp.value, meta.days);
-        const nextId = monthHabits.length ? Math.max(...monthHabits.map((h) => h.id)) + 1 : 1;
-        monthHabits.push({ id: nextId, name, goal });
-        nInp.value = '';
-        gInp.value = '0';
-        saveState();
-        renderHabits();
+        monthHabits.push({ id: monthHabits.length ? Math.max(...monthHabits.map((h) => h.id)) + 1 : 1, name, goal: clampGoalToMonth(document.getElementById('new-habit-goal').value, meta.days) });
+        document.getElementById('new-habit-name').value = ''; saveState(true); renderHabits();
       });
 
-      // 초기화 모달
-      function openResetModal() {
-        const m = document.getElementById('reset-modal');
-        m.classList.remove('hidden');
-        m.classList.add('flex');
-      }
-      function closeResetModal() {
-        const m = document.getElementById('reset-modal');
-        m.classList.add('hidden');
-        m.classList.remove('flex');
-      }
-      document.getElementById('btn-reset-mobile').addEventListener('click', openResetModal);
-      document.getElementById('btn-reset-desktop').addEventListener('click', openResetModal);
-      document.getElementById('reset-cancel-btn').addEventListener('click', closeResetModal);
+      const resetModal = document.getElementById('reset-modal');
+      document.getElementById('btn-reset-desktop').addEventListener('click', () => { resetModal.classList.remove('hidden'); resetModal.classList.add('flex'); });
+      document.getElementById('reset-cancel-btn').addEventListener('click', () => { resetModal.classList.add('hidden'); resetModal.classList.remove('flex'); });
       document.getElementById('reset-confirm-btn').addEventListener('click', () => {
-        state = createDefaultState();
-        editingScheduleId = null;
-        editingMealId = null;
-        editingWorkoutKey = null;
-        saveState();
-        closeResetModal();
-        switchTab(state.activeTab);
-        showToast('모든 데이터가 초기(미체크) 상태로 복원되었습니다.');
+        state = createDefaultState(); saveState(true); resetModal.classList.add('hidden'); resetModal.classList.remove('flex'); renderActiveTab();
+        showToast('초기화되었습니다.');
       });
 
-      // 초기 렌더링
-      switchTab(state.activeTab || 'tab-dashboard');
+      renderActiveTab();
     });
   </script>
+
+  <!-- Supabase Realtime Sync (기기별 탭/날짜는 유지하고 데이터만 동기화) -->
   <script type="module">
-  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-  const SUPABASE_URL = 'https://xzajogzziisprxdgfxke.supabase.co';
-  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh6YWpvZ3p6aWlzcHJ4ZGdmYmtlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0MDg3NzYsImV4cCI6MjExMzk4NDc3Nn0.b6iyUrNSHtfjP0hMPEVRihL0axbFs_m45yS-A9VTZeQ';
-  const SYNC_ROOM_ID = 'cpt-2027-my-room';
-  const STORAGE_KEY = 'my_routine_app_v22';
+    const SUPABASE_URL = 'https://xzajogzziisprxdgfxke.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh6YWpvZ3p6aWlzcHJ4ZGdmYmtlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0MDg3NzYsImV4cCI6MjExMzk4NDc3Nn0.b6iyUrNSHtfjP0hMPEVRihL0axbFs_m45yS-A9VTZeQ';
+    const SYNC_ROOM_ID = 'cpt-2027-my-room';
+    const STORAGE_KEY = 'my_routine_app_v22';
 
-  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  const clientId = crypto.randomUUID ? crypto.randomUUID() : String(Math.random());
-  let ignoreNextRemote = false;
-  let saveTimer = null;
-  let lastAppliedAt = 0;
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const clientId = crypto.randomUUID ? crypto.randomUUID() : String(Math.random());
+    const dot = document.getElementById('sync-status-dot');
+    let lastRemoteUpdatedAt = 0;
+    let pushTimer = null;
 
-  function readLocalState() {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    } catch {
-      return {};
+    function setDot(color, title) {
+      if (!dot) return;
+      dot.className = `inline-block h-2 w-2 rounded-full shrink-0 ${color}`;
+      dot.title = title;
     }
-  }
 
-  function writeLocalState(data) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  }
+    async function pullFromCloud(force = false) {
+      const { data, error } = await supabase
+        .from('routine_sync')
+        .select('payload, updated_at')
+        .eq('id', SYNC_ROOM_ID)
+        .maybeSingle();
 
-  function refreshUI() {
-    if (typeof window.renderAll === 'function') {
-      window.renderAll();
-    } else {
-      location.reload();
+      if (error || !data?.payload) {
+        setDot('bg-rose-500', '동기화 오류');
+        return;
+      }
+
+      const remote = data.payload;
+      const remoteMs = Number(remote._updatedAt) || (data.updated_at ? Date.parse(data.updated_at) : 0);
+      let localMs = 0;
+      try {
+        const local = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        localMs = Number(local._updatedAt) || 0;
+      } catch {}
+
+      if (!force && remote._sender === clientId) return;
+      if (!force && remoteMs <= localMs && remoteMs <= lastRemoteUpdatedAt) return;
+
+      lastRemoteUpdatedAt = remoteMs;
+      if (typeof window.__applyRemoteState === 'function') {
+        window.__applyRemoteState(remote);
+      }
+      setDot('bg-emerald-500', '동기화됨');
     }
-  }
 
-  async function pullFromCloud(force = false) {
-    const { data, error } = await supabase
-      .from('routine_sync')
-      .select('payload, updated_at')
-      .eq('id', SYNC_ROOM_ID)
-      .maybeSingle();
-
-    if (error || !data?.payload) return;
-
-    const remote = data.payload;
-    const remoteTime = Number(remote._updatedAt) || (data.updated_at ? Date.parse(data.updated_at) : 0);
-    const local = readLocalState();
-    const localTime = Number(local._updatedAt) || 0;
-
-    if (!force && remote._sender === clientId) return;
-    if (!force && remoteTime <= localTime && remoteTime <= lastAppliedAt) return;
-
-    ignoreNextRemote = true;
-    lastAppliedAt = Math.max(remoteTime, Date.now());
-    writeLocalState({ ...remote, _updatedAt: remoteTime || Date.now() });
-
-    if (typeof window.renderAll === 'function') {
-      window.renderAll();
-      setTimeout(() => { ignoreNextRemote = false; }, 400);
-    } else {
-      sessionStorage.setItem('sync_just_reloaded', String(lastAppliedAt));
-      location.reload();
+    async function pushNow(stateObj) {
+      const nowMs = Number(stateObj._updatedAt) || Date.now();
+      const payload = { ...stateObj, _updatedAt: nowMs, _sender: clientId };
+      const { error } = await supabase
+        .from('routine_sync')
+        .upsert({ id: SYNC_ROOM_ID, payload, updated_at: new Date(nowMs).toISOString() }, { onConflict: 'id' });
+      if (error) {
+        setDot('bg-rose-500', error.message);
+      } else {
+        lastRemoteUpdatedAt = nowMs;
+        setDot('bg-emerald-500', '동기화됨');
+      }
     }
-  }
 
-  async function pushToCloud() {
-    const current = readLocalState();
-    const nowMs = Date.now();
-    const payload = {
-      ...current,
-      _updatedAt: nowMs,
-      _sender: clientId,
+    window.__pushSupabaseState = (stateObj) => {
+      setDot('bg-amber-400', '저장 중');
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(() => pushNow(stateObj), 250);
     };
-    writeLocalState(payload);
+    window.__pullSupabaseState = pullFromCloud;
 
-    const { error } = await supabase
-      .from('routine_sync')
-      .upsert({
-        id: SYNC_ROOM_ID,
-        payload,
-        updated_at: new Date(nowMs).toISOString(),
-      }, { onConflict: 'id' });
+    supabase
+      .channel('routine-sync-' + SYNC_ROOM_ID)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'routine_sync', filter: `id=eq.${SYNC_ROOM_ID}` }, () => pullFromCloud(false))
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') setDot('bg-emerald-500', '실시간 연결됨');
+      });
 
-    if (error) {
-      console.error('[pushToCloud error]', error);
-      alert('클라우드 저장 실패: ' + error.message);
-    }
-  }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') pullFromCloud(true);
+    });
 
-  const origSetItem = localStorage.setItem.bind(localStorage);
-  localStorage.setItem = function (key, value) {
-    origSetItem(key, value);
-    if (key === STORAGE_KEY && !ignoreNextRemote) {
-      clearTimeout(saveTimer);
-      saveTimer = setTimeout(pushToCloud, 300);
-    }
-  };
-
-  supabase
-    .channel('routine-sync-' + SYNC_ROOM_ID)
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'routine_sync', filter: `id=eq.${SYNC_ROOM_ID}` },
-      () => { pullFromCloud(false); }
-    )
-    .subscribe();
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') pullFromCloud(false);
-  });
-
-  if (!sessionStorage.getItem('sync_just_reloaded')) {
     pullFromCloud(true);
-  } else {
-    sessionStorage.removeItem('sync_just_reloaded');
-  }
-</script>
+  </script>
+</body>
+</html>
