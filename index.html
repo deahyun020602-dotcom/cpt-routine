@@ -837,10 +837,13 @@
       ];
 
       const DEFAULT_HABITS = [
-        { id: 1, name: '6시or8시 기상', goal: 31 }, { id: 2, name: '기상 후 물마시기', goal: 31 },
-        { id: 3, name: '양치 및 세수', goal: 31 }, { id: 4, name: '헬스장 이동 후 스트레칭', goal: 26 },
-        { id: 5, name: '운동 후 샤워 및 정비', goal: 26 }, { id: 6, name: '아침식사 및 영양제 챙겨먹기', goal: 26 },
-      ];
+  { id: 1, name: '6시or8시 기상', goal: 0 },
+  { id: 2, name: '기상 후 물마시기', goal: 0 },
+  { id: 3, name: '양치 및 세수', goal: 0 },
+  { id: 4, name: '헬스장 이동 후 스트레칭', goal: 0 },
+  { id: 5, name: '운동 후 샤워 및 정비', goal: 0 },
+  { id: 6, name: '아침식사 및 영양제 챙겨먹기', goal: 0 },
+];
 
       function pad2(n) { return String(n).padStart(2, '0'); }
       function toDateKey(y, m, d) { return `${y}-${pad2(m)}-${pad2(d)}`; }
@@ -949,10 +952,11 @@
         return diff === 0 ? 'D-Day' : diff > 0 ? `D-${diff}` : `D+${Math.abs(diff)}`;
       }
       function clampGoalToMonth(goal, maxDays) {
-        const n = parseInt(goal, 10);
-        return Number.isNaN(n) || n < 1 ? 1 : Math.min(n, maxDays);
-      }
-      function buildDefaultSchedule() {
+  const n = parseInt(goal, 10);
+  if (Number.isNaN(n) || n < 0) return 0;
+  return Math.min(n, maxDays);
+}
+   function buildDefaultSchedule() {
         const sched = {};
         MONTHS_META.forEach((m) => {
           const fixedMonth = FIXED_SCHEDULE_DATA[m.key] || {};
@@ -964,12 +968,17 @@
         });
         return sched;
       }
-      function createDefaultMonthlyHabits() {
-        const map = {};
-        ['2026-12', '2027-01', '2027-02', '2027-03'].forEach((k) => { map[k] = JSON.parse(JSON.stringify(DEFAULT_HABITS)); });
-        ['2027-04', '2027-05', '2027-06', '2027-07'].forEach((k) => { map[k] = []; });
-        return map;
-      }
+      
+function createDefaultMonthlyHabits() {
+  const map = {};
+  ['2026-12', '2027-01', '2027-02', '2027-03'].forEach((k) => {
+    map[k] = JSON.parse(JSON.stringify(DEFAULT_HABITS));
+  });
+  ['2027-04', '2027-05', '2027-06', '2027-07'].forEach((k) => {
+    map[k] = [];
+  });
+  return map;
+}   
       function createDefaultState() {
         const autoDate = getAutoDefaultDate();
         return {
@@ -1004,7 +1013,14 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) state = Object.assign(createDefaultState(), JSON.parse(raw));
       } catch (e) { console.error(e); }
-
+if (!state._habitGoalZeroMigrated_v1) {
+  ['2026-12', '2027-01', '2027-02', '2027-03'].forEach((mk) => {
+    if (Array.isArray(state.monthlyHabits?.[mk])) {
+      state.monthlyHabits[mk].forEach((h) => { h.goal = 0; });
+    }
+  });
+  state._habitGoalZeroMigrated_v1 = true;
+}
       let editingScheduleId = null, editingMealId = null, editingWorkoutKey = null, editingCalSubjDate = null;
       let isPaintingTimeGrid = false, toastTimer = null;
       let suppressCloudPush = false;
@@ -1458,44 +1474,146 @@
       }
 
       // 5. 해빗
-      function renderHabits() {
-        const idx = MONTHS_META.findIndex((m) => m.key === state.habitMonthKey), meta = MONTHS_META[idx > -1 ? idx : 0], maxDays = meta.days;
-        document.getElementById('habit-month-heading').textContent = meta.key.replace('-', '/'); document.getElementById('habit-month-select').value = meta.key;
-        document.getElementById('habit-prev-month').disabled = idx <= 0; document.getElementById('habit-next-month').disabled = idx >= MONTHS_META.length - 1;
-        document.getElementById('habit-max-days-note').textContent = `최대 목표 일수: ${maxDays}일`; document.getElementById('habit-trend-subtitle').textContent = `1일 ~ ${maxDays}일 완료 추이`;
-        document.getElementById('habit-memo-month-label').textContent = meta.key.replace('-', '/'); document.getElementById('habit-month-memo').value = state.habitMonthMemos[meta.key] || '';
-        const monthHabits = getHabitsForMonth(meta.key), stats = calcHabitMonthStats(meta.key);
-        document.getElementById('habit-donut-container').innerHTML = buildDonutSVG(stats.pct); document.getElementById('habit-trend-container').innerHTML = buildAreaChartSVG(stats.dailyCounts, Math.max(1, monthHabits.length));
+            function buildCalendarWeeks(meta) {
+        const palette = [
+          'bg-pink-100',
+          'bg-blue-100',
+          'bg-emerald-100',
+          'bg-purpleBg',
+          'bg-tealBg',
+          'bg-amber-100',
+        ];
+        const weeks = [];
+        let start = 1;
+        let weekIdx = 1;
+
+        while (start <= meta.days) {
+          const dowAtStart = (meta.startDay + start - 1) % 7; // 0=일 ~ 6=토
+          const daysUntilSat = 6 - dowAtStart;
+          const end = Math.min(meta.days, start + daysUntilSat);
+          weeks.push({
+            label: `WEEK ${weekIdx}`,
+            cls: palette[(weekIdx - 1) % palette.length],
+            start,
+            end,
+          });
+          start = end + 1;
+          weekIdx++;
+        }
+        return weeks;
+      }
+            function renderHabits() {
+        const idx = MONTHS_META.findIndex((m) => m.key === state.habitMonthKey);
+        const meta = MONTHS_META[idx > -1 ? idx : 0];
+        const maxDays = meta.days;
+
+        document.getElementById('habit-month-heading').textContent = meta.key.replace('-', '/');
+        document.getElementById('habit-month-select').value = meta.key;
+        document.getElementById('habit-prev-month').disabled = idx <= 0;
+        document.getElementById('habit-next-month').disabled = idx >= MONTHS_META.length - 1;
+        document.getElementById('habit-max-days-note').textContent = `최대 목표 일수: ${maxDays}일`;
+        document.getElementById('habit-trend-subtitle').textContent = `1일 ~ ${maxDays}일 완료 추이`;
+        document.getElementById('habit-memo-month-label').textContent = meta.key.replace('-', '/');
+        document.getElementById('habit-month-memo').value = state.habitMonthMemos[meta.key] || '';
+
+        const monthHabits = getHabitsForMonth(meta.key);
+        const stats = calcHabitMonthStats(meta.key);
+        document.getElementById('habit-donut-container').innerHTML = buildDonutSVG(stats.pct);
+        document.getElementById('habit-trend-container').innerHTML = buildAreaChartSVG(
+          stats.dailyCounts,
+          Math.max(1, monthHabits.length)
+        );
+
         const letters = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-        const weeks = [{ label: 'WEEK 1', cls: 'bg-pink-100', start: 1, end: 7 }, { label: 'WEEK 2', cls: 'bg-blue-100', start: 8, end: 14 }, { label: 'WEEK 3', cls: 'bg-emerald-100', start: 15, end: 21 }, { label: 'WEEK 4', cls: 'bg-purpleBg', start: 22, end: 28 }];
-        if (maxDays > 28) weeks.push({ label: 'WEEK 5', cls: 'bg-tealBg', start: 29, end: maxDays });
+        const weeks = buildCalendarWeeks(meta);
+
         let r1 = `<th rowspan="2" class="habit-sticky-col min-w-[140px] sm:min-w-[165px] border-b border-r border-slate-200 bg-purpleBg px-2.5 sm:px-3 py-2 text-left text-[11px] font-extrabold text-slate-800">DAILY HABITS</th>`;
-        weeks.forEach((w) => { r1 += `<th colspan="${w.end - w.start + 1}" class="${w.cls} border-b border-r border-slate-200/70 py-1.5 text-center text-[11px] font-extrabold text-slate-700">${w.label}</th>`; });
+        weeks.forEach((w) => {
+          r1 += `<th colspan="${w.end - w.start + 1}" class="${w.cls} border-b border-r border-slate-200/70 py-1.5 text-center text-[11px] font-extrabold text-slate-700">${w.label}</th>`;
+        });
         r1 += `<th colspan="3" class="min-w-[160px] border-b border-slate-200 bg-purpleBg px-2 py-1.5 text-center text-[11px] font-extrabold text-slate-800">REPORT</th>`;
+
         let r2 = '';
         for (let d = 1; d <= maxDays; d++) {
-          const l = letters[(meta.startDay + d - 1) % 7], active = toDateKey(meta.year, meta.month, d) >= MIN_DATE && toDateKey(meta.year, meta.month, d) <= MAX_DATE;
+          const dow = (meta.startDay + d - 1) % 7;
+          const l = letters[dow];
+          const active = toDateKey(meta.year, meta.month, d) >= MIN_DATE && toDateKey(meta.year, meta.month, d) <= MAX_DATE;
           r2 += `<th class="min-w-[24px] border-b border-r border-slate-100 px-0.5 py-1 text-center font-bold ${active ? 'bg-slate-50 text-slate-600' : 'bg-slate-100/70 text-slate-300'}"><div class="text-[9px]">${l}</div><div>${d}</div></th>`;
         }
-        r2 += `<th class="border-b border-r border-slate-100 bg-slate-50 px-1.5 py-1 text-[10px] font-bold">목표</th><th class="border-b border-r border-slate-100 bg-slate-50 px-1.5 py-1 text-[10px] font-bold">달성</th><th class="min-w-[70px] border-b border-slate-100 bg-slate-50 px-2 py-1 text-[10px] font-bold">달성률</th>`;
+        r2 += `<th class="border-b border-r border-slate-100 bg-slate-50 px-1.5 py-1 text-[10px] font-bold">목표</th>
+               <th class="border-b border-r border-slate-100 bg-slate-50 px-1.5 py-1 text-[10px] font-bold">달성</th>
+               <th class="min-w-[70px] border-b border-slate-100 bg-slate-50 px-2 py-1 text-[10px] font-bold">달성률</th>`;
         document.getElementById('habit-table-head').innerHTML = `<tr>${r1}</tr><tr>${r2}</tr>`;
-        const tbody = document.getElementById('habit-table-body'); tbody.innerHTML = '';
-        if (!monthHabits.length) { tbody.innerHTML = `<tr><td colspan="${maxDays + 4}" class="py-10 text-center text-xs font-semibold text-slate-400">이 달에 등록된 해빗이 없습니다.</td></tr>`; return; }
+
+        const tbody = document.getElementById('habit-table-body');
+        tbody.innerHTML = '';
+        if (!monthHabits.length) {
+          tbody.innerHTML = `<tr><td colspan="${maxDays + 4}" class="py-10 text-center text-xs font-semibold text-slate-400">이 달에 등록된 해빗이 없습니다.</td></tr>`;
+          return;
+        }
+
         monthHabits.forEach((h, idx) => {
-          const effGoal = clampGoalToMonth(h.goal, maxDays); let doneCount = 0, cells = '';
+          const effGoal = clampGoalToMonth(h.goal, maxDays);
+          let doneCount = 0;
+          let cells = '';
           for (let d = 1; d <= maxDays; d++) {
-            const dKey = toDateKey(meta.year, meta.month, d), cKey = `${dKey}_${h.id}`, checked = !!state.habitChecks[cKey];
+            const dKey = toDateKey(meta.year, meta.month, d);
+            const cKey = `${dKey}_${h.id}`;
+            const checked = !!state.habitChecks[cKey];
             if (checked) doneCount++;
             cells += `<td class="border-r border-slate-100 p-0.5 text-center"><input type="checkbox" data-ckey="${cKey}" ${checked ? 'checked' : ''} class="h-3.5 w-3.5 cursor-pointer rounded accent-teal-700" /></td>`;
           }
-          const pct = effGoal > 0 ? Math.min(100, Math.round((doneCount / effGoal) * 100)) : 0, tr = document.createElement('tr');
-          tr.innerHTML = `<td class="habit-sticky-col min-w-[140px] sm:min-w-[165px] border-r border-slate-200 bg-white px-2.5 py-2 font-semibold text-slate-700"><div class="flex items-center justify-between gap-1"><span class="truncate"><span class="mr-1 text-slate-400">${idx + 1}</span>${escapeHtml(h.name)}</span><button type="button" data-del="${h.id}" class="shrink-0 text-[11px] text-slate-300 hover:text-rose-500">✕</button></div></td>${cells}<td class="border-r border-slate-100 px-1 text-center"><input type="number" min="1" max="${maxDays}" value="${effGoal}" data-goal-id="${h.id}" class="w-10 rounded border border-slate-200 bg-slate-50 px-1 py-0.5 text-center text-[11px] font-bold" /></td><td class="border-r border-slate-100 px-1.5 text-center font-bold">${doneCount}/${effGoal}</td><td class="px-2"><div class="flex items-center gap-1"><span class="w-7 text-right text-[10px] font-bold">${pct}%</span><div class="h-2 flex-1 overflow-hidden rounded-full bg-slate-100"><div class="h-full bg-tealText" style="width:${pct}%"></div></div></div></td>`;
-          tr.querySelectorAll('input[type="checkbox"]').forEach((cb) => cb.addEventListener('change', (e) => { if (e.target.checked) state.habitChecks[cb.dataset.ckey] = true; else delete state.habitChecks[cb.dataset.ckey]; saveState(true); renderHabits(); }));
-          tr.querySelector('[data-del]').addEventListener('click', () => { state.monthlyHabits[meta.key] = monthHabits.filter((x) => x.id !== h.id); saveState(true); renderHabits(); });
+          const pct = effGoal > 0 ? Math.min(100, Math.round((doneCount / effGoal) * 100)) : 0;
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="habit-sticky-col min-w-[140px] sm:min-w-[165px] border-r border-slate-200 bg-white px-2.5 py-2 font-semibold text-slate-700">
+              <div class="flex items-center justify-between gap-1">
+                <span class="truncate"><span class="mr-1 text-slate-400">${idx + 1}</span>${escapeHtml(h.name)}</span>
+                <button type="button" data-del="${h.id}" class="shrink-0 text-[11px] text-slate-300 hover:text-rose-500">✕</button>
+              </div>
+            </td>
+            ${cells}
+            <td class="border-r border-slate-100 px-1 text-center">
+              <input type="number" min="0" max="${maxDays}" value="${effGoal}" data-goal-id="${h.id}" class="w-10 rounded border border-slate-200 bg-slate-50 px-1 py-0.5 text-center text-[11px] font-bold" />
+            </td>
+            <td class="border-r border-slate-100 px-1.5 text-center font-bold">${doneCount}/${effGoal}</td>
+            <td class="px-2">
+              <div class="flex items-center gap-1">
+                <span class="w-7 text-right text-[10px] font-bold">${pct}%</span>
+                <div class="h-2 flex-1 overflow-hidden rounded-full bg-slate-100"><div class="h-full bg-tealText" style="width:${pct}%"></div></div>
+              </div>
+            </td>
+          `;
+
+          tr.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+            cb.addEventListener('change', (e) => {
+              if (e.target.checked) state.habitChecks[cb.dataset.ckey] = true;
+              else delete state.habitChecks[cb.dataset.ckey];
+              saveState(true);
+              renderHabits();
+            });
+          });
+
+          const goalInput = tr.querySelector('[data-goal-id]');
+          const commitGoal = () => {
+            h.goal = clampGoalToMonth(goalInput.value, maxDays);
+            saveState(true);
+            renderHabits();
+          };
+          goalInput.addEventListener('change', commitGoal);
+          goalInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') commitGoal();
+          });
+
+          tr.querySelector('[data-del]').addEventListener('click', () => {
+            state.monthlyHabits[meta.key] = monthHabits.filter((x) => x.id !== h.id);
+            saveState(true);
+            renderHabits();
+          });
           tbody.appendChild(tr);
         });
       }
-
       document.querySelectorAll('.tab-btn, .mobile-tab-btn').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
       document.querySelectorAll('[data-goto]').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.goto)));
       ['dash', 'study', 'wd'].forEach((p) => {
