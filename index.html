@@ -2557,32 +2557,36 @@
   }
 
   async function pushToCloud() {
-    const current = readLocalState();
-    const payload = {
-      ...current,
-      _updatedAt: Date.now(),
-      _sender: clientId,
-    };
-    writeLocalState(payload);
-
-    await supabase
-      .from('routine_sync')
-      .upsert({
-        id: SYNC_ROOM_ID,
-        payload,
-        updated_at: new Date().toISOString(),
-      });
-  }
-
-  // localStorage 변경 감지(같은 탭/다른 코드에서 저장할 때)
-  const origSetItem = localStorage.setItem.bind(localStorage);
-  localStorage.setItem = function (key, value) {
-    origSetItem(key, value);
-    if (key === STORAGE_KEY && !ignoreNextRemote) {
-      clearTimeout(saveTimer);
-      saveTimer = setTimeout(pushToCloud, 300);
-    }
+  const current = readLocalState();
+  const payload = {
+    ...current,
+    _updatedAt: Date.now(),
+    _sender: clientId,
   };
+  writeLocalState(payload);
+
+  const { error } = await supabase
+    .from('routine_sync')
+    .upsert({
+      id: SYNC_ROOM_ID,
+      payload,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'id' });
+
+  if (error) {
+    console.error('[pushToCloud error]', error);
+    alert('클라우드 저장 실패: ' + error.message);
+  }
+}
+
+const origSetItem = localStorage.setItem.bind(localStorage);
+localStorage.setItem = function (key, value) {
+  origSetItem(key, value);
+  if (key === STORAGE_KEY && !ignoreNextRemote) {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(pushToCloud, 300);
+  }
+};
 
   // 실시간 구독
   supabase
