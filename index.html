@@ -837,13 +837,13 @@
       ];
 
       const DEFAULT_HABITS = [
-  { id: 1, name: '6시or8시 기상', goal: 0 },
-  { id: 2, name: '기상 후 물마시기', goal: 0 },
-  { id: 3, name: '양치 및 세수', goal: 0 },
-  { id: 4, name: '헬스장 이동 후 스트레칭', goal: 0 },
-  { id: 5, name: '운동 후 샤워 및 정비', goal: 0 },
-  { id: 6, name: '아침식사 및 영양제 챙겨먹기', goal: 0 },
-];
+        { id: 1, name: '6시or8시 기상', goal: 0 },
+        { id: 2, name: '기상 후 물마시기', goal: 0 },
+        { id: 3, name: '양치 및 세수', goal: 0 },
+        { id: 4, name: '헬스장 이동 후 스트레칭', goal: 0 },
+        { id: 5, name: '운동 후 샤워 및 정비', goal: 0 },
+        { id: 6, name: '아침식사 및 영양제 챙겨먹기', goal: 0 },
+      ];
 
       function pad2(n) { return String(n).padStart(2, '0'); }
       function toDateKey(y, m, d) { return `${y}-${pad2(m)}-${pad2(d)}`; }
@@ -952,11 +952,11 @@
         return diff === 0 ? 'D-Day' : diff > 0 ? `D-${diff}` : `D+${Math.abs(diff)}`;
       }
       function clampGoalToMonth(goal, maxDays) {
-  const n = parseInt(goal, 10);
-  if (Number.isNaN(n) || n < 0) return 0;
-  return Math.min(n, maxDays);
-}
-   function buildDefaultSchedule() {
+        const n = parseInt(goal, 10);
+        if (Number.isNaN(n) || n < 0) return 0;
+        return Math.min(n, maxDays);
+      }
+      function buildDefaultSchedule() {
         const sched = {};
         MONTHS_META.forEach((m) => {
           const fixedMonth = FIXED_SCHEDULE_DATA[m.key] || {};
@@ -968,17 +968,16 @@
         });
         return sched;
       }
-      
-function createDefaultMonthlyHabits() {
-  const map = {};
-  ['2026-12', '2027-01', '2027-02', '2027-03'].forEach((k) => {
-    map[k] = JSON.parse(JSON.stringify(DEFAULT_HABITS));
-  });
-  ['2027-04', '2027-05', '2027-06', '2027-07'].forEach((k) => {
-    map[k] = [];
-  });
-  return map;
-}   
+      function createDefaultMonthlyHabits() {
+        const map = {};
+        ['2026-12', '2027-01', '2027-02', '2027-03'].forEach((k) => {
+          map[k] = JSON.parse(JSON.stringify(DEFAULT_HABITS));
+        });
+        ['2027-04', '2027-05', '2027-06', '2027-07'].forEach((k) => {
+          map[k] = [];
+        });
+        return map;
+      }
       function createDefaultState() {
         const autoDate = getAutoDefaultDate();
         return {
@@ -1013,50 +1012,52 @@ function createDefaultMonthlyHabits() {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) state = Object.assign(createDefaultState(), JSON.parse(raw));
       } catch (e) { console.error(e); }
-if (!state._habitGoalZeroMigrated_v1) {
-  ['2026-12', '2027-01', '2027-02', '2027-03'].forEach((mk) => {
-    if (Array.isArray(state.monthlyHabits?.[mk])) {
-      state.monthlyHabits[mk].forEach((h) => { h.goal = 0; });
-    }
-  });
-  state._habitGoalZeroMigrated_v1 = true;
-}
-      syncTodayState();
+
+      if (!state._habitGoalZeroMigrated_v1) {
+        ['2026-12', '2027-01', '2027-02', '2027-03'].forEach((mk) => {
+          if (Array.isArray(state.monthlyHabits?.[mk])) {
+            state.monthlyHabits[mk].forEach((h) => { h.goal = 0; });
+          }
+        });
+        state._habitGoalZeroMigrated_v1 = true;
+      }
+
       let editingScheduleId = null, editingMealId = null, editingWorkoutKey = null, editingCalSubjDate = null;
       let isPaintingTimeGrid = false, toastTimer = null;
       let suppressCloudPush = false;
-function getTodayKey() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  const key = `${y}-${m}-${d}`;
-  if (typeof MIN_DATE !== 'undefined' && key < MIN_DATE) return MIN_DATE;
-  if (typeof MAX_DATE !== 'undefined' && key > MAX_DATE) return MAX_DATE;
-  return key;
-}
-      function getTodayBadgeClass(dateKey) {
-  const isToday = dateKey === getTodayKey();
-  return {
-    isToday,
-    cellClass: isToday ? 'ring-2 ring-rose-500 bg-rose-50/70' : '',
-    numClass: isToday
-      ? 'inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-500 font-extrabold text-white'
-      : 'font-semibold text-slate-700',
-    badgeHtml: isToday
-      ? '<span class="ml-1 rounded-full bg-rose-100 px-1.5 py-0.5 text-[9px] font-extrabold text-rose-600">TODAY</span>'
-      : '',
-  };
-}
 
-function syncTodayState() {
-  const todayKey = getTodayKey();
-  state.activeTab = 'dashboard';
-  state.selectedDate = todayKey;
-  state.workoutDate = todayKey;
-  state.studyDate = todayKey;
-  state.habitMonthKey = todayKey.slice(0, 7);
-}
+      function getTodayKey() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        const key = `${y}-${m}-${d}`;
+        if (key < MIN_DATE) return MIN_DATE;
+        if (key > MAX_DATE) return MAX_DATE;
+        return key;
+      }
+      function getTodayBadgeClass(dateKey) {
+        const isToday = dateKey === getTodayKey();
+        return {
+          isToday,
+          cellClass: isToday ? 'ring-2 ring-rose-500 bg-rose-50/70' : '',
+          numClass: isToday
+            ? 'inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-500 font-extrabold text-white'
+            : 'font-semibold text-slate-700',
+          badgeHtml: isToday
+            ? '<span class="ml-1 rounded-full bg-rose-100 px-1.5 py-0.5 text-[9px] font-extrabold text-rose-600">TODAY</span>'
+            : '',
+        };
+      }
+      function syncTodayState() {
+        const todayKey = getTodayKey();
+        state.activeTab = 'tab-dashboard';
+        state.selectedDate = todayKey;
+        state.calendarMonthKey = todayKey.slice(0, 7);
+        state.habitMonthKey = todayKey.slice(0, 7);
+      }
+      syncTodayState();
+
       function saveState(pushRemote = true) {
         if (!suppressCloudPush) {
           state._updatedAt = Date.now();
@@ -1116,6 +1117,7 @@ function syncTodayState() {
         });
       }
       bindSequentialTabNavigation();
+
       function getModeBadgeClass(mode) {
         if (mode === 'M1') return 'bg-tealBg text-tealText';
         if (mode === 'M2') return 'bg-orangeBg text-orangeText';
@@ -1201,7 +1203,9 @@ function syncTodayState() {
 
       function renderActiveTab() {
         updateDDayBadges();
-        const target = state.activeTab || 'tab-dashboard';
+        const validTabs = ['tab-dashboard', 'tab-calendar', 'tab-study', 'tab-workout-diet', 'tab-habit'];
+        const target = validTabs.includes(state.activeTab) ? state.activeTab : 'tab-dashboard';
+        state.activeTab = target;
         document.querySelectorAll('.tab-panel').forEach((panel) => panel.classList.toggle('active', panel.id === target));
         document.querySelectorAll('.tab-btn').forEach((btn) => {
           const active = btn.dataset.tab === target;
@@ -1221,7 +1225,6 @@ function syncTodayState() {
       }
       window.renderAll = renderActiveTab;
 
-      // 클라우드에서 내려온 데이터는 기기별 selectedDate/activeTab을 유지한 채 본문 데이터만 반영
       window.__applyRemoteState = function (remote) {
         if (!remote || typeof remote !== 'object') return;
         const keepDate = state.selectedDate;
@@ -1428,9 +1431,6 @@ function syncTodayState() {
             }
           }
           cell.innerHTML = html;
-          grid.appendChild(cell);
-        }
-      }          cell.innerHTML = html;
           const mBtn = cell.querySelector('[data-mode]');
           if (mBtn) mBtn.addEventListener('click', () => {
             if (isFinalExam) return showToast('2027년 7월 24일은 세무사 2차 시험일입니다.');
@@ -1571,7 +1571,7 @@ function syncTodayState() {
       }
 
       // 5. 해빗
-            function buildCalendarWeeks(meta) {
+      function buildCalendarWeeks(meta) {
         const palette = [
           'bg-pink-100',
           'bg-blue-100',
@@ -1585,7 +1585,7 @@ function syncTodayState() {
         let weekIdx = 1;
 
         while (start <= meta.days) {
-          const dowAtStart = (meta.startDay + start - 1) % 7; // 0=일 ~ 6=토
+          const dowAtStart = (meta.startDay + start - 1) % 7;
           const daysUntilSat = 6 - dowAtStart;
           const end = Math.min(meta.days, start + daysUntilSat);
           weeks.push({
@@ -1599,7 +1599,7 @@ function syncTodayState() {
         }
         return weeks;
       }
-            function renderHabits() {
+      function renderHabits() {
         const idx = MONTHS_META.findIndex((m) => m.key === state.habitMonthKey);
         const meta = MONTHS_META[idx > -1 ? idx : 0];
         const maxDays = meta.days;
@@ -1711,6 +1711,7 @@ function syncTodayState() {
           tbody.appendChild(tr);
         });
       }
+
       document.querySelectorAll('.tab-btn, .mobile-tab-btn').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
       document.querySelectorAll('[data-goto]').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.goto)));
       ['dash', 'study', 'wd'].forEach((p) => {
