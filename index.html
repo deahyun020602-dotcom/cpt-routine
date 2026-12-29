@@ -1021,10 +1021,42 @@ if (!state._habitGoalZeroMigrated_v1) {
   });
   state._habitGoalZeroMigrated_v1 = true;
 }
+      syncTodayState();
       let editingScheduleId = null, editingMealId = null, editingWorkoutKey = null, editingCalSubjDate = null;
       let isPaintingTimeGrid = false, toastTimer = null;
       let suppressCloudPush = false;
+function getTodayKey() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const key = `${y}-${m}-${d}`;
+  if (typeof MIN_DATE !== 'undefined' && key < MIN_DATE) return MIN_DATE;
+  if (typeof MAX_DATE !== 'undefined' && key > MAX_DATE) return MAX_DATE;
+  return key;
+}
+      function getTodayBadgeClass(dateKey) {
+  const isToday = dateKey === getTodayKey();
+  return {
+    isToday,
+    cellClass: isToday ? 'ring-2 ring-rose-500 bg-rose-50/70' : '',
+    numClass: isToday
+      ? 'inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-500 font-extrabold text-white'
+      : 'font-semibold text-slate-700',
+    badgeHtml: isToday
+      ? '<span class="ml-1 rounded-full bg-rose-100 px-1.5 py-0.5 text-[9px] font-extrabold text-rose-600">TODAY</span>'
+      : '',
+  };
+}
 
+function syncTodayState() {
+  const todayKey = getTodayKey();
+  state.activeTab = 'dashboard';
+  state.selectedDate = todayKey;
+  state.workoutDate = todayKey;
+  state.studyDate = todayKey;
+  state.habitMonthKey = todayKey.slice(0, 7);
+}
       function saveState(pushRemote = true) {
         if (!suppressCloudPush) {
           state._updatedAt = Date.now();
@@ -1036,7 +1068,6 @@ if (!state._habitGoalZeroMigrated_v1) {
           window.__pushSupabaseState(state);
         }
       }
-
       function showToast(msg) {
         const el = document.getElementById('toast');
         document.getElementById('toast-text').textContent = msg;
@@ -1044,7 +1075,47 @@ if (!state._habitGoalZeroMigrated_v1) {
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => { el.classList.add('hidden'); el.classList.remove('flex'); }, 2200);
       }
+      function bindSequentialTabNavigation() {
+        if (window.__seqTabBound) return;
+        window.__seqTabBound = true;
 
+        document.addEventListener('keydown', (e) => {
+          if (e.key !== 'Tab') return;
+
+          const active = document.activeElement;
+          if (!active || !active.matches('input, select, textarea')) return;
+
+          const container =
+            active.closest('form, [role="dialog"], .modal, #modal-backdrop, [data-tab-scope]') ||
+            document;
+
+          const fields = Array.from(
+            container.querySelectorAll('input, select, textarea')
+          ).filter((el) => {
+            if (el.disabled || el.type === 'hidden' || el.readOnly) return false;
+            if (el.tabIndex < 0) return false;
+            const style = window.getComputedStyle(el);
+            if (style.display === 'none' || style.visibility === 'hidden') return false;
+            return el.getClientRects().length > 0;
+          });
+
+          if (fields.length <= 1) return;
+
+          const currentIdx = fields.indexOf(active);
+          if (currentIdx === -1) return;
+
+          const nextIdx = e.shiftKey
+            ? (currentIdx - 1 + fields.length) % fields.length
+            : (currentIdx + 1) % fields.length;
+
+          e.preventDefault();
+          fields[nextIdx].focus();
+          if (typeof fields[nextIdx].select === 'function' && fields[nextIdx].tagName === 'INPUT' && fields[nextIdx].type === 'text') {
+            fields[nextIdx].select();
+          }
+        });
+      }
+      bindSequentialTabNavigation();
       function getModeBadgeClass(mode) {
         if (mode === 'M1') return 'bg-tealBg text-tealText';
         if (mode === 'M2') return 'bg-orangeBg text-orangeText';
@@ -1338,10 +1409,13 @@ if (!state._habitGoalZeroMigrated_v1) {
           if (!beforeStart && !afterExam && counts[mode] !== undefined) counts[mode]++;
           const col = (meta.startDay + d - 1) % 7, holidayName = HOLIDAYS_2027[dKey] || '', isFirstExam = dKey === FIRST_EXAM_DATE, isFinalExam = dKey === EXAM_DATE;
           const isRedDay = col === 0 || !!holidayName || isFirstExam || isFinalExam;
-          const numColor = (beforeStart || afterExam) ? 'text-slate-300' : isRedDay ? 'text-examText' : col === 6 ? 'text-orangeText' : 'text-slate-800';
+          const todayInfo = getTodayBadgeClass(dKey);
+          const numColor = todayInfo.isToday
+            ? 'inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-500 text-white'
+            : (beforeStart || afterExam) ? 'text-slate-300' : isRedDay ? 'text-examText' : col === 6 ? 'text-orangeText' : 'text-slate-800';
           const cell = document.createElement('div');
-          cell.className = `cal-cell-mobile flex min-h-[100px] flex-col justify-between p-1.5 sm:p-2 ${(beforeStart || afterExam) ? 'bg-slate-50/50' : 'bg-white'}`;
-          let html = `<div class="flex items-center gap-0.5 sm:gap-1 min-w-0"><span class="cal-day-num text-sm font-extrabold shrink-0 ${numColor}">${d}</span>${holidayName ? `<span class="cal-holiday-label text-[9px] font-bold text-examText truncate">${holidayName}</span>` : ''}</div>`;
+          cell.className = `cal-cell-mobile flex min-h-[100px] flex-col justify-between p-1.5 sm:p-2 ${todayInfo.isToday ? 'ring-2 ring-inset ring-rose-500 bg-rose-50/60' : (beforeStart || afterExam) ? 'bg-slate-50/50' : 'bg-white'}`;
+          let html = `<div class="flex items-center gap-0.5 sm:gap-1 min-w-0"><span class="cal-day-num text-sm font-extrabold shrink-0 ${numColor}">${d}</span>${todayInfo.badgeHtml}${holidayName ? `<span class="cal-holiday-label text-[9px] font-bold text-examText truncate">${holidayName}</span>` : ''}</div>`;
           if (!beforeStart && !afterExam) {
             html += `<button type="button" data-mode="${dKey}" class="cal-mode-btn mt-1 w-full rounded-lg py-1 px-1 text-center text-[11px] font-bold ${getModeBadgeClass(mode)}">${getModeDisplayLabel(mode)}</button>`;
             if (isFirstExam) html += `<div class="cal-subj-chip mt-1 w-full rounded-lg bg-examBg py-0.5 px-1 text-center text-[10px] font-extrabold text-examText border border-examText/20">1차 시험</div>`;
@@ -1354,6 +1428,9 @@ if (!state._habitGoalZeroMigrated_v1) {
             }
           }
           cell.innerHTML = html;
+          grid.appendChild(cell);
+        }
+      }          cell.innerHTML = html;
           const mBtn = cell.querySelector('[data-mode]');
           if (mBtn) mBtn.addEventListener('click', () => {
             if (isFinalExam) return showToast('2027년 7월 24일은 세무사 2차 시험일입니다.');
@@ -1451,13 +1528,33 @@ if (!state._habitGoalZeroMigrated_v1) {
         const q = MOTIVATION_QUOTES[state.quoteIndex % MOTIVATION_QUOTES.length];
         document.getElementById('motivation-quote-text').textContent = `“${q.text}”`; document.getElementById('motivation-quote-author').textContent = `— ${q.author}`;
         const routine = state.workoutRoutines[dow], checked = state.workoutChecks[dateStr] || [], wCard = document.getElementById('workout-single-card');
-        wCard.innerHTML = `<div class="rounded-3xl bg-white p-5 shadow-sm border border-navy/20 space-y-4"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2.5"><span class="rounded-full px-3 py-1 text-xs font-extrabold ${routine.badgeCls}">${routine.day}</span><h4 class="text-lg font-extrabold text-slate-800">${escapeHtml(routine.title)}</h4></div><span class="rounded-full bg-navy px-3 py-1 text-xs font-bold text-white">${checked.length} / ${routine.items.length} 완료</span></div><div class="h-2 w-full overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-indigo-500 transition-all" style="width:${routine.items.length ? Math.round((checked.length / routine.items.length) * 100) : 0}%"></div></div><div class="space-y-2">${routine.items.map((item, idx) => { const done = checked.includes(idx); return `<label class="flex cursor-pointer items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold ${done ? 'bg-indigo-50/70 text-slate-400' : 'bg-slate-50 text-slate-700'}"><input type="checkbox" data-widx="${idx}" ${done ? 'checked' : ''} class="h-4 w-4 rounded accent-indigo-600" /><span class="truncate ${done ? 'line-through text-slate-400' : ''}">${escapeHtml(item)}</span></label>`; }).join('')}</div></div>`;
+        wCard.innerHTML = `<div class="rounded-3xl bg-white p-5 shadow-sm border border-navy/20 space-y-4"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2.5"><span class="rounded-full px-3 py-1 text-xs font-extrabold ${routine.badgeCls}">${routine.day}</span><h4 class="text-lg font-extrabold text-slate-800">${escapeHtml(routine.title)}</h4></div><span class="rounded-full bg-navy px-3 py-1 text-xs font-bold text-white">${checked.length} / ${routine.items.length} 완료</span></div><div class="h-2 w-full overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-indigo-500 transition-all" style="width:${routine.items.length ? Math.round((checked.length / routine.items.length) * 100) : 0}%"></div></div><div class="space-y-2">${routine.items.map((item, idx) => { const done = checked.includes(idx); return `<div class="flex items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-sm font-semibold ${done ? 'bg-indigo-50/70 text-slate-400' : 'bg-slate-50 text-slate-700'}"><label class="flex min-w-0 flex-1 cursor-pointer items-center gap-3"><input type="checkbox" data-widx="${idx}" ${done ? 'checked' : ''} class="h-4 w-4 rounded accent-indigo-600" /><span class="truncate ${done ? 'line-through text-slate-400' : ''}">${escapeHtml(item)}</span></label><div class="flex shrink-0 items-center gap-1.5"><button type="button" data-wedit="${idx}" class="rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-bold text-slate-600 hover:bg-slate-100">수정</button><button type="button" data-wdel="${idx}" class="rounded-lg border border-rose-200 bg-white px-2 py-0.5 text-[11px] font-bold text-rose-600 hover:bg-rose-50">삭제</button></div></div>`; }).join('')}</div></div>`;
         wCard.querySelectorAll('[data-widx]').forEach((cb) => cb.addEventListener('change', () => {
           const idx = Number(cb.dataset.widx), arr = [...(state.workoutChecks[dateStr] || [])], pos = arr.indexOf(idx);
           if (pos > -1) arr.splice(pos, 1); else arr.push(idx);
           state.workoutChecks[dateStr] = arr; saveState(true); renderWorkoutDiet();
         }));
-
+        wCard.querySelectorAll('[data-wedit]').forEach((btn) => btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.wedit);
+          const current = routine.items[idx] ?? '';
+          const next = prompt('운동 루틴 수정', current);
+          if (next === null) return;
+          const trimmed = next.trim();
+          if (!trimmed) return;
+          routine.items[idx] = trimmed;
+          saveState(true);
+          renderWorkoutDiet();
+        }));
+        wCard.querySelectorAll('[data-wdel]').forEach((btn) => btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.wdel);
+          routine.items.splice(idx, 1);
+          const nextChecked = (state.workoutChecks[dateStr] || [])
+            .filter((i) => i !== idx)
+            .map((i) => (i > idx ? i - 1 : i));
+          state.workoutChecks[dateStr] = nextChecked;
+          saveState(true);
+          renderWorkoutDiet();
+        }));
         const mChecks = getMealChecksForDate(dateStr), mealList = document.getElementById('diet-meals-list'); mealList.innerHTML = '';
         state.meals.forEach((meal, idx) => {
           const isChecked = !!mChecks[meal.id], rowBg = idx % 2 === 0 ? 'bg-[#ebf4ea]' : 'bg-[#fcf3e3]', card = document.createElement('div');
