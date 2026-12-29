@@ -121,12 +121,13 @@
         line-height: 1.1;
       }
       .cal-today-badge {
-        display: inline-block;
-        width: fit-content;
-        padding: 0 3px !important;
-        font-size: 6.5px !important;
-        line-height: 1.25 !important;
-        letter-spacing: -0.02em;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1px 2.5px !important;
+        font-size: 5.5px !important;
+        line-height: 1 !important;
+        letter-spacing: -0.05em;
       }
       .cal-holiday-label {
         font-size: 7px !important;
@@ -1426,17 +1427,17 @@
           const todayInfo = getTodayBadgeClass(dKey);
           const numColor = (beforeStart || afterExam) ? 'text-slate-300' : isRedDay ? 'text-examText' : col === 6 ? 'text-orangeText' : 'text-slate-800';
           const cell = document.createElement('div');
-          cell.className = `cal-cell-mobile flex min-h-[100px] flex-col justify-between p-1.5 sm:p-2 ${(beforeStart || afterExam) ? 'bg-slate-50/50' : 'bg-white'}`;
-          let html = `<div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-0.5 sm:gap-1 min-w-0"><div class="flex items-center gap-1 min-w-0"><span class="cal-day-num text-sm font-extrabold shrink-0 ${numColor}">${d}</span>${holidayName ? `<span class="cal-holiday-label text-[9px] font-bold text-examText truncate">${holidayName}</span>` : ''}</div>${todayInfo.badgeHtml}</div>`;
+          cell.className = `cal-cell-mobile flex min-h-[100px] flex-col p-1.5 sm:p-2 ${(beforeStart || afterExam) ? 'bg-slate-50/50' : 'bg-white'}`;
+          let html = `<div class="flex items-center justify-between gap-0.5 min-w-0"><div class="flex items-center gap-0.5 sm:gap-1 min-w-0"><span class="cal-day-num text-sm font-extrabold shrink-0 ${numColor}">${d}</span>${holidayName ? `<span class="cal-holiday-label text-[9px] font-bold text-examText truncate">${holidayName}</span>` : ''}</div>${todayInfo.badgeHtml}</div>`;
           if (!beforeStart && !afterExam) {
-            html += `<button type="button" data-mode="${dKey}" class="cal-mode-btn mt-1 w-full rounded-lg py-1 px-1 text-center text-[11px] font-bold ${getModeBadgeClass(mode)}">${getModeDisplayLabel(mode)}</button>`;
+            html += `<button type="button" data-mode="${dKey}" class="cal-mode-btn mt-1.5 w-full rounded-lg py-1 px-1 text-center text-[11px] font-bold ${getModeBadgeClass(mode)}">${getModeDisplayLabel(mode)}</button>`;
             if (isFirstExam) html += `<div class="cal-subj-chip mt-1 w-full rounded-lg bg-examBg py-0.5 px-1 text-center text-[10px] font-extrabold text-examText border border-examText/20">1차 시험</div>`;
             if (!isFinalExam) {
               const raw = state.calendarSubjects[dKey] || '';
               if (raw.trim()) {
                 const chips = raw.split(/[|\n]/).map((s) => s.trim()).filter(Boolean).map((p) => `<div class="cal-subj-chip rounded px-1.5 py-0.5 text-[10px] font-bold truncate" style="${getCalSubjectChipStyle(p)}">${escapeHtml(formatCalendarSubjectText(p))}</div>`).join('');
-                html += `<button type="button" data-subj="${dKey}" class="mt-1 w-full space-y-0.5 text-left">${chips}</button>`;
-              } else html += `<button type="button" data-subj="${dKey}" class="cal-subj-chip mt-1 w-full rounded border border-dashed border-slate-200 py-0.5 text-[9px] font-semibold text-slate-300 hover:border-navy/40 hover:text-navy">+ 과목</button>`;
+                html += `<button type="button" data-subj="${dKey}" class="mt-auto pt-1 w-full space-y-0.5 text-left">${chips}</button>`;
+              } else html += `<button type="button" data-subj="${dKey}" class="cal-subj-chip mt-auto w-full rounded border border-dashed border-slate-200 py-0.5 text-[9px] font-semibold text-slate-300 hover:border-navy/40 hover:text-navy">+ 과목</button>`;
             }
           }
           cell.innerHTML = html;
