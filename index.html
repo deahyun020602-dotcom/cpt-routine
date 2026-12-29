@@ -1040,10 +1040,8 @@
         const isToday = dateKey === getTodayKey();
         return {
           isToday,
-          cellClass: isToday ? 'ring-2 ring-rose-500 bg-rose-50/70' : '',
-          numClass: isToday
-            ? 'inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-500 font-extrabold text-white'
-            : 'font-semibold text-slate-700',
+          cellClass: '',
+          numClass: 'font-semibold text-slate-700',
           badgeHtml: isToday
             ? '<span class="ml-1 rounded-full bg-rose-100 px-1.5 py-0.5 text-[9px] font-extrabold text-rose-600">TODAY</span>'
             : '',
@@ -1413,11 +1411,9 @@
           const col = (meta.startDay + d - 1) % 7, holidayName = HOLIDAYS_2027[dKey] || '', isFirstExam = dKey === FIRST_EXAM_DATE, isFinalExam = dKey === EXAM_DATE;
           const isRedDay = col === 0 || !!holidayName || isFirstExam || isFinalExam;
           const todayInfo = getTodayBadgeClass(dKey);
-          const numColor = todayInfo.isToday
-            ? 'inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-500 text-white'
-            : (beforeStart || afterExam) ? 'text-slate-300' : isRedDay ? 'text-examText' : col === 6 ? 'text-orangeText' : 'text-slate-800';
+          const numColor = (beforeStart || afterExam) ? 'text-slate-300' : isRedDay ? 'text-examText' : col === 6 ? 'text-orangeText' : 'text-slate-800';
           const cell = document.createElement('div');
-          cell.className = `cal-cell-mobile flex min-h-[100px] flex-col justify-between p-1.5 sm:p-2 ${todayInfo.isToday ? 'ring-2 ring-inset ring-rose-500 bg-rose-50/60' : (beforeStart || afterExam) ? 'bg-slate-50/50' : 'bg-white'}`;
+          cell.className = `cal-cell-mobile flex min-h-[100px] flex-col justify-between p-1.5 sm:p-2 ${(beforeStart || afterExam) ? 'bg-slate-50/50' : 'bg-white'}`;
           let html = `<div class="flex items-center gap-0.5 sm:gap-1 min-w-0"><span class="cal-day-num text-sm font-extrabold shrink-0 ${numColor}">${d}</span>${todayInfo.badgeHtml}${holidayName ? `<span class="cal-holiday-label text-[9px] font-bold text-examText truncate">${holidayName}</span>` : ''}</div>`;
           if (!beforeStart && !afterExam) {
             html += `<button type="button" data-mode="${dKey}" class="cal-mode-btn mt-1 w-full rounded-lg py-1 px-1 text-center text-[11px] font-bold ${getModeBadgeClass(mode)}">${getModeDisplayLabel(mode)}</button>`;
